@@ -134,7 +134,8 @@ func _process(_delta: float) -> bool:
 			if main.state == main.State.READY_P1:
 				chk(true, "F_WATCHDOG")
 				# 4) Partida ganada por BURST: no puede avanzar sola.
-				main.p1_score = main.MATCH_TO - 2
+				# R30: cada ronda suma 1, asi que falta una sola.
+				main.p1_score = main.MATCH_TO - 1
 				main.p2_score = 0
 				main.match_over = false
 				main._reset_battle()
@@ -148,7 +149,7 @@ func _process(_delta: float) -> bool:
 				return true
 		8:
 			if main.state == main.State.BATTLE and f >= 10:
-				# P2 estalla: P1 suma 2 y alcanza MATCH_TO.
+				# P2 estalla: P1 suma 1 (R30) y alcanza MATCH_TO.
 				_burst(main.p2)
 				step = 9
 				f = 0

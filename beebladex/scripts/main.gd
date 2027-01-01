@@ -3761,6 +3761,12 @@ func _end_battle(result: Dictionary, fallback: String) -> void:
 			finish = "SPIN_TIEBREAK"
 			text = ""
 			sudden_death_restart = false
+	# R30: el marcador cuenta RONDAS ganadas, no los puntos oficiales del
+	# final. Cada ronda ganada suma 1 (si no, un Burst ponia 2 de golpe y
+	# parecia que se habian jugado dos rondas). El tipo de final se sigue
+	# anunciando en el texto, pero ya sin puntuacion.
+	if winner != "":
+		points = 1
 	if winner == "P1":
 		p1_score += points
 		text = "¡Gana P1 · %s! %s (+%d)" % [str(models[p1_select.selected].get("name", "P1")), _finish_label(finish), points]

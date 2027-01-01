@@ -1,5 +1,9 @@
 ## 2027-01-01 - R24: miniaturas de estadio en el menu principal
 
+## 2027-01-02 - R30: marcador por rondas (1 punto por ronda ganada)
+
+- `_end_battle` fuerza points = 1 cuando hay ganador; el final se sigue anunciando en el texto. Partida a 4. Suite 51/51.
+
 ## 2027-01-02 - R29: avisos centrados, estela visible, marca de caida, lanzamiento perfecto
 
 - V2 avisos fuera de los medidores; V3 estela 10 segmentos opacos; J1 aro de caida con prediccion del vuelo; J2 banda dorada + PERFECTO/PASADO con +-8% de giro.

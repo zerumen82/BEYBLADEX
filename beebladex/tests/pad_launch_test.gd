@@ -88,7 +88,7 @@ func _process(_d: float) -> bool:
 				return true
 		"result":
 			if main.state == main.State.RESULT:
-				chk(main.p1_score == 0 and main.p2_score == 2, "A_2P_SCORE p1=%d p2=%d" % [main.p1_score, main.p2_score])
+				chk(main.p1_score == 0 and main.p2_score == 1, "A_2P_SCORE p1=%d p2=%d" % [main.p1_score, main.p2_score])
 				chk(str(main.winner_label.text).contains("P2"), "A_2P_WINNER")
 				main._result_continue()
 				phase = "second"

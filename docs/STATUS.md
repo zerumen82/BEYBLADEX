@@ -3,6 +3,13 @@
 Fecha: 2026-12-31
 
 
+
+## 2027-01-02 · R30 · el marcador cuenta rondas ganadas (1 punto por ronda)
+
+- A peticion del playtest: cada ronda ganada suma **1** al marcador, gane quien gane y sea cual sea el final. Antes se usaban los puntos oficiales (Burst/Over = 2, Xtreme = 3) y una sola ronda ponia "2" en el marcador, lo que parecia que se habian jugado dos rondas.
+- El tipo de final se sigue anunciando en el texto y en el titular («Burst Finish (+1)»), pero ya no altera la puntuacion. Partida a 4 rondas (`MATCH_TO`).
+- Tests ajustados: `result_flow_test` (partida ganada con una ronda de ventaja) y `pad_launch_test` (P2 anota 1 tras su Burst). Suite **51/51**.
+
 ## 2027-01-02 · R29 · avisos centrados, estela visible, marca de caida y lanzamiento perfecto
 
 - **V2:** `impact_notice` (ROCE/IMPACTO/GOLPE FUERTE) y `trick_label` (¡P1 · TRUCO!) dejan las esquinas y pasan a una banda centrada bajo el marcador (y=178 y 210, ancho 600). Ya no tapan las barras de giro.
