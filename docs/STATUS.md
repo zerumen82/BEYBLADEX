@@ -5,6 +5,13 @@ Fecha: 2026-12-31
 
 
 
+
+## 2027-01-02 · R31b · el giro se mantiene rapido y solo baja al final, sin arrastrarse
+
+- Playtest: con la curva `pow(ratio,1.85)` el trompo al 20 % de reserva iba a 1,4 Hz y parecia parado. Nueva curva `0,30 + 0,70 * pow(ratio, 0,6)` (suelo visible 0,30): **100 % = 28,0 Hz · 70 % = 24,2 · 40 % = 19,7 · 20 % = 15,9 · 5 % = 11,6**. Se sigue notando el cansancio (28 -> 16 Hz) pero nunca se queda quieto mientras le quede giro.
+- El halo de borron (`fx_k = pow(ratio, 0,85)`) y la estela aguantan hasta el final: al 20 % todavia hay halo y la estela no se apaga hasta el ultimo 6 %.
+- `spin_visual_test` actualizado al nuevo suelo (0,30) y `r31_spin_visual_test` a la curva suave. Suite **52/52**.
+
 ## 2027-01-02 · R31 · giro visible mucho mas rapido arriba y mucho mas lento abajo
 
 - La curva del giro visible pasa a ser potencial (`pow(ratio, 1.85)`, antes lineal con suelo 0,45). Medido en `beyblade.visible_hz`: **100 % = 28,0 Hz · 70 % = 14,5 · 40 % = 5,1 · 20 % = 1,4**. Antes, al 40 % todavia iba a ~17 Hz: parecia que no se cansaba nunca.

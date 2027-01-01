@@ -1,5 +1,9 @@
 ## 2027-01-01 - R24: miniaturas de estadio en el menu principal
 
+## 2027-01-02 - R31b: giro rapido casi toda la ronda (28 -> 11,6 Hz, sin arrastrarse)
+
+- Curva 0,30+0,70*pow(ratio,0,6); halo y estela aguantan hasta el final. Suite 52/52.
+
 ## 2027-01-02 - R31: giro visible mas rapido arriba y mucho mas lento abajo
 
 - Curva pow(ratio,1.85): 28 Hz al 100%, 14,5 al 70%, 5,1 al 40%, 1,4 al 20%. Estela y halo de borron modulados por el giro. Suite 52/52.

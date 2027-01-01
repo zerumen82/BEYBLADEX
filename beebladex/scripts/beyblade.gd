@@ -31,7 +31,7 @@ var _fx_trail_glow: Array[float] = []
 var _fx_blur: MeshInstance3D
 var _fx_blur_mat: StandardMaterial3D
 ## Suelo visible del giro: con el giro casi agotado la estela no se apaga del todo.
-@export_range(0.0, 1.0) var spin_visual_floor := 0.45
+@export_range(0.0, 1.0) var spin_visual_floor := 0.30
 ## Precesion fisica de la punta (empuje tangencial). No cambiar para acelerar
 ## el giro visual: mueve el rumbo del trompo y rompe la logica de combate.
 @export var precession_hz := 2.4
@@ -742,12 +742,12 @@ func _process(delta: float) -> void:
 	# El giro visible se mantiene rapido casi toda la ronda (antes caia con
 	# sqrt(ratio) y en la segunda mitad parecia que el trompo se dormia).
 	var ratio_c := clampf(ratio, 0.0, 1.0)
-	# R31: el giro visible es mucho mas rapido arriba y cae mucho mas abajo.
-	# Curva potencial (antes lineal con suelo 0,45): al 100 % el trompo va a
-	# tope de lo que se puede ver a 60 fps, al 70 % ya ha perdido casi la
-	# mitad y al 30 % se le ve morir. El suelo solo actua en el ultimo tramo.
-	var visual := pow(ratio_c, 1.85)
-	visual = maxf(visual, spin_visual_floor * pow(ratio_c, 3.0))
+	# R31b: el trompo se mantiene rapido casi toda la ronda y solo pierde
+	# claramente al final, pero sin llegar nunca a arrastrarse. Antes (R31)
+	# caia con pow(ratio,1.85) y al 20 % de reserva iba a 1,4 Hz: parecia
+	# parado. Ahora al 20 % sigue a ~16 Hz y al 5 % a ~12 Hz; el agotamiento
+	# se lee por el cabeceo (tilt) y la estela, no por quedarse quieto.
+	var visual := spin_visual_floor + (1.0 - spin_visual_floor) * pow(ratio_c, 0.6)
 	if ratio_c < 0.035:
 		visual = 0.0
 	# R21: más vueltas sobre sí mismas. Durante el X-Dash (y el X-Impulso) el
@@ -771,7 +771,10 @@ func _process(delta: float) -> void:
 		_fx_ring.visible = ratio > 0.01
 		# R31: la estela y el halo acompasan el giro. Arriba barre media vuelta
 		# y se ve un borron de disco; abajo queda un hilo fino.
-		var fx_k := clampf(pow(ratio_c, 1.35), 0.0, 1.0)
+		# R31b: el borron aguanta hasta bien entrada la ronda (al 20 % de
+		# reserva todavia se ve el halo), asi que el trompo no parece
+		# apagarse aunque le quede poco giro.
+		var fx_k := clampf(pow(ratio_c, 0.85), 0.0, 1.0)
 		_set_fx_strength(fx_k)
 	_update_player_marker()
 	_update_aura()

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Regresión de giro visual: 28 Hz por debajo del techo de 30 a
-## 60 fps, suelo visible 0,45, estela de 9 segmentos y fase de giro que
+## 60 fps, suelo visible 0,30 (R31b), estela de 9 segmentos y fase de giro que
 ## avanza ~TAU*28 por segundo con potencia máxima.
 
 var main: Node
@@ -27,7 +27,7 @@ func _process(_delta: float) -> bool:
 	if f == 2:
 		chk(abs(main.p1.visible_spin_hz - 28.0) < 0.001, "S_HZ")
 		chk(main.p1.visible_spin_hz <= 30.0, "S_HZ_LIMIT")
-		chk(abs(main.p1.spin_visual_floor - 0.45) < 0.001, "S_FLOOR")
+		chk(abs(main.p1.spin_visual_floor - 0.30) < 0.001, "S_FLOOR")
 		chk(main.p1._fx_ring != null and main.p1._fx_ring.get_child_count() >= 9, "S_TRAIL")
 		chk(main.p1._aura != null, "S_AURA_EXISTS")
 		main.state = main.State.BATTLE
