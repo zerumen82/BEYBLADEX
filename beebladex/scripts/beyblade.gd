@@ -469,17 +469,12 @@ func _update_aura() -> void:
 	if _aura_light != null:
 		_aura_light.light_energy = 0.35 + 0.35 * ratio
 
-const ProcBlade = preload("res://scripts/proc_blade.gd")
-
 func load_model(path: String, scale: float = -1.0) -> void:
 	model_path = path
 	for c in _model_root.get_children():
 		c.queue_free()
 	var inst: Node3D = null
-	if path.begins_with("proc://"):
-		# Blade inventada (R21): malla generada en codigo, sin GLB.
-		inst = ProcBlade.build(path.trim_prefix("proc://")) as Node3D
-	elif path != "" and ResourceLoader.exists(path):
+	if path != "" and ResourceLoader.exists(path):
 		var ps := load(path)
 		if ps != null:
 			inst = ps.instantiate() as Node3D

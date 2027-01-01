@@ -20,10 +20,13 @@ const THEMES := [
 	 "battle_x": 2.56, "battle_z": 2.56, "outer_x": 3.08, "outer_z": 3.01,
 	 "wall_height": 0.42, "wall_thickness": 0.19, "bowl_depth": 0.07,
 	 "rim_edge_height": 0.51, "lane_inner_radius": 1.60, "asymmetry": 0.05,
-	 "floor": Color(0.17,0.20,0.28), "wall": Color(0.80,0.83,0.89),
-	 "rim": Color(0.90,0.92,0.96), "outer": Color(0.07,0.09,0.15), "gold": Color(0.98,0.76,0.20),
-	 "x": Color(0.10,0.62,1.0), "over": Color(1.0,0.32,0.28), "ring": Color(0.15,0.19,0.29),
-	 "base": Color(0.04,0.05,0.09), "warm": Color(1.0,0.88,0.72), "cool": Color(0.42,0.66,1.0),
+	 # R34: colores reales del BX-10 Xtreme Stadium: cuerpo BLANCO y linea
+	 # Xtreme (X-Line) verde fluorescente. Antes era azul marino con dorado,
+	 # que no se parece al estadio oficial de Beyblade X.
+	 "floor": Color(0.42,0.45,0.48), "wall": Color(0.72,0.74,0.77),
+	 "rim": Color(0.82,0.84,0.86), "outer": Color(0.30,0.32,0.35), "gold": Color(0.30,0.32,0.35),
+	 "x": Color(0.26,1.0,0.30), "over": Color(0.14,0.74,0.24), "ring": Color(0.46,0.49,0.52),
+	 "base": Color(0.36,0.38,0.41), "warm": Color(1.0,0.96,0.90), "cool": Color(0.72,0.86,1.0),
 	 "trait": "Pista oficial", "desc": "Equilibrada: la pista de torneo Beyblade X.",
 	 "grip": 1.03, "wear": 1.0, "dash": 1.06, "bounce": 1.0, "official": true},
 	{"name": "BX-10 Clásico", "shape": "circle",
@@ -90,10 +93,12 @@ const THEMES := [
 	 "battle_x": 3.10, "battle_z": 3.20, "outer_x": 4.75, "outer_z": 4.60,
 	 "wall_height": 0.55, "wall_thickness": 0.22, "bowl_depth": 0.10,
 	 "rim_edge_height": 0.62, "lane_inner_radius": 2.25, "asymmetry": 0.035,
-	 "floor": Color(0.05,0.10,0.16), "wall": Color(0.62,0.72,0.86),
-	 "rim": Color(0.86,0.94,1.0), "outer": Color(0.03,0.05,0.10), "gold": Color(1.0,0.78,0.28),
-	 "x": Color(0.20,0.85,1.0), "over": Color(1.0,0.35,0.30), "ring": Color(0.06,0.12,0.20),
-	 "base": Color(0.02,0.03,0.06), "warm": Color(1.0,0.88,0.72), "cool": Color(0.40,0.75,1.0),
+	 # R34: plastico claro con linea X cian, como los estadios reales de
+	 # Beyblade X (blanco/gris claro), no azul marino con dorado.
+	 "floor": Color(0.44,0.47,0.50), "wall": Color(0.74,0.76,0.79),
+	 "rim": Color(0.84,0.86,0.88), "outer": Color(0.31,0.33,0.36), "gold": Color(0.32,0.34,0.37),
+	 "x": Color(0.22,0.92,0.98), "over": Color(0.16,0.62,0.90), "ring": Color(0.47,0.50,0.53),
+	 "base": Color(0.37,0.39,0.42), "warm": Color(1.0,0.95,0.88), "cool": Color(0.72,0.86,1.0),
 	 "trait": "Pista Hyperion", "desc": "Huella 95×92 cm, base elevada, carriles peraltados y anillo de aceleración.",
 	 "grip": 1.03, "wear": 1.0, "dash": 1.04, "bounce": 1.0, "hyperion": true},
 	# 8 · Pentagono: cinco lados que devuelven el golpe en angulo raro.

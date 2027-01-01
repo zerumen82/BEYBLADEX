@@ -1,5 +1,9 @@
 ## 2027-01-01 - R24: miniaturas de estadio en el menu principal
 
+## 2027-01-02 - R34: fuera blades inventadas; estadios blancos con X-Line verde (BX-10 real)
+
+- 8 blades `proc://` eliminadas -> 16 blades con GLB real. Paleta del estadio oficial segun el BX-10 (blanco + Xtreme Line verde) y por defecto plastico claro. Suite 52/52.
+
 ## 2027-01-02 - R32: sin halos (se ven las blades) y estadio de plastico liso
 
 - Estela 6 segmentos suaves, sin SpinBlur, aura mas tenue; grano del estadio fino (0,975) y suelo mate 0,74. Suite 52/52.

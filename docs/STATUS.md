@@ -7,6 +7,14 @@ Fecha: 2026-12-31
 
 
 
+
+## 2027-01-02 · R34 · fuera las blades inventadas y estadios con el aspecto real de Beyblade X
+
+- **Blades inventadas eliminadas.** Se borran las 8 creadas por codigo (`proc://`: Nova Lynx, Tigre Solar, Grifo Celeste, Tiburon Abisal, Escorpion Rojo, Fenix Carmesi, Dragon Glacial, Furia Cosmica), su script `scripts/proc_blade.gd`, sus miniaturas y el soporte `proc://` en `beyblade.load_model`. Catalogo = **16 blades, todas con modelo GLB real**. `blade_catalog_test` reescrito (16, GLB existente, sin `proc://`).
+- **Estadios segun el BX-10 real** (fuentes: beyblade.fandom.com/wiki/Xtreme_Stadium, beycommunity.com, acecards): el estadio oficial es **blanco con la Xtreme Line verde fluorescente**, cuadrado, 43x44 cm, zona de combate 36,5 cm de diametro, tornado ridge 21 cm y **tres salidas en un solo lado** (dos Over Zones de 12 cm y una Xtreme Zone central de 19 cm).
+- Paleta del **BX-10 oficial** rehecha: cuerpo blanco/gris claro, X-Line verde (0,26/1,0/0,30) y salidas Over verdes; antes era azul marino con dorado y linea azul. El estadio por defecto (Hyperion 95) tambien pasa a plastico claro con linea X cian. Revisado en captura: cuenco claro tipo plastico real, sin dorados.
+- Miniaturas de estadio regeneradas con `tools/gen_stadium_thumbs.gd`. Suite **52/52**.
+
 ## 2027-01-02 · R32 · fuera halos (se ven las blades) y estadio de plastico, no de hormigon
 
 - **Halos fuera.** Playtest: tantos brillos tapaban los trompos. Se elimina el `SpinBlur` de R31 y la estela baja de 10 segmentos muy brillantes a **6 cortos y suaves** (alfa 0,50 -> 0,04, grosor 0,12 del radio, emisión 2,0 -> 0,22). El aura del jugador tambien se suaviza (esfera 0,055 -> 0,028, aro 0,34 -> 0,16, emisión 1,4 -> 0,8). La blade se lee siempre.
