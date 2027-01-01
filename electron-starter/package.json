@@ -1,0 +1,23 @@
+{
+  "name": "beyblade-electron",
+  "version": "1.0.0",
+  "description": "BEYBLADEX Realistic Battle System",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "keywords": [
+    "beyblade",
+    "3d",
+    "game",
+    "electron"
+  ],
+  "author": "BEYBLADEX Project",
+  "license": "MIT",
+  "dependencies": {
+    "three": "^0.160.0"
+  },
+  "devDependencies": {
+    "electron": "^30.0.0"
+  }
+}

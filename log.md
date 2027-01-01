@@ -1,0 +1,95 @@
+## 2026-12-30 · R21 + R21b: teclado, X-Impulso, pista y blade nuevas, giro visible y sonido metálico
+
+- **R21:** menú por teclado (↑↓ fila, ←→ valor, Enter jugar, fila dorada, rótulo `MenuKeys`), X-Impulso en combate (Espacio P1 / Enter P2 en 2P, 2,4 m/s hacia el rival, 12 % de giro, recarga 2,5 s, medidor), pista 7 «Diamante Solar» (rombo, rebote +12 %) y blade 17 inventada «Nova Lynx 5-80 B» (malla procedural `scripts/proc_blade.gd` vía `proc://`, thumbnail `ui/blades/nova_lynx.png`).
+- **R21b (playtest):** el usuario pide más giro sobre sí mismas, mejores sonidos, quitar la cremallera e impactos metálicos. Giro visible 34 -> 27 Hz (34 Hz se veía al revés por aliasing a 60 fps), precesión visual 1,6, inclinación 1,8° a giro lleno, aro de giro más largo y brillante; impactos con parciales inarmónicos y clic de ataque; X-Dash y X-Impulso como latigazo (soplido + filo con glide), sin `_ratchet`.
+- **Arreglo:** pulido de materiales sobre el material del recurso (sin `surface_override_material` duplicado) -> 0 errores `Parameter "material" is null` en ventana.
+- **Tests:** nuevos `menu_keys_test.gd`, `boost_test.gd`; `audio_test.gd` con ZCR/cola/forma. Suite **31/31**.
+
+
+## 2026-12-28 · Deuda abierta del primer incremento
+
+- Recuperar una duración jugable con contacto físico real. En la matriz a 60 FPS fijos cuatro parejas siguen activas tras 2400 frames. La opción de desgaste de giro requiere decisión de diseño y playtest.
+- Actualizar la prueba de cambio de lado al flujo SELECT → Iniciar; actualmente comprueba la posición antes del inicio. La prueba de densidad cuenta frames de proximidad.
+- Reconciliar la potencia del lanzamiento rápido (4,0 observada, 2,5 prevista). Implementación gráfica y del carril pendientes según docs/JUGABILIDAD_Y_GRAFICOS.md.
+
+
+## 2026-12-28 · Actualización tras el ajuste de giro
+
+- Resueltos duración, cambio de lado, contención, señalización de salidas y posición del resultado. Suite a 60 FPS fijos: 15/15.
+- Abierto: cinco Spin de P1 en cinco enfrentamientos de la matriz. Comparar resultado al intercambiar lado/modelo y observar combates completos antes de tocar daño. La prueba de densidad sigue midiendo frames de proximidad.
+- Continúan pendientes la potencia del botón rápido, el enganche del carril, puntería, playtest humano y lint independiente. Comandos y captura en docs/STATUS.md.
+
+
+### Tras el playtest de escala y ritmo
+
+La revisión de escala, giro visible y órbitas está implementada. La nueva matriz dura 30,62–33,68 s. Persiste la concentración de resultados Spin de P1; verificar otros emparejamientos y lados. Clip y evidencia en docs/STATUS.md.
+
+
+## 2026-12-28 · Cierre del incremento 1 (quick launch, FX, X-Dash, docs)
+
+- Cerrados: "Lanzar rápido" entrega 2,5 (`quick_launch_test`); flash del lanzador sale con el disparo real (`launcher_hide_test`); X-Dash operativo con Area3D en capas 2|4 y `xtreme_boost()` (`xtreme_dash_test`); giro muestreado en física; radio de pista con una sola fuente (estadio → bey); `outer_x/outer_z` del estadio con uso real; código muerto del estadio importado y `_build_rim` eliminado.
+- Tests deterministas con `seed(1234)` y runner único `beebladex/tests/run_all.sh` (19/19). `docs/STATUS.md` corto + `docs/HISTORY.md` con el histórico.
+- Abierto: matriz sesgada (5/5 SPIN de P1, siempre P1 más potente; falta matriz cruzada lado/modelo), defensa con rango 95–100 casi cosmética, puntería, 2P simultáneo, regla de no-contacto, colisión manual en `_physics_process` en vez de `_integrate_forces`, playtest humano, lint independiente (gdlint no instalado), orden de `memory.md`.
+
+
+## 2026-12-28 · Diagnóstico de matriz cruzada (lado, modelo, potencia)
+
+- `tests/diag_cross_matrix.gd` (12 escenarios, semilla 1234, 2400 frames): sin sesgo de lado (espejos idénticos); potencias iguales → SPIN simultáneo 0/0 a ~33 s (2/2 frame 1977, 4/4 frame 2160); Sol/Sol, Drake/Sol y Sol/Drake dan el mismo resultado en ambos lados y por margen mínimo de giro, sin BURST; el desequilibrio de potencia sí decide (3/1 → 2/0 OVER, 2/3 → 0/1, 3/2 → 1/0).
+- Abierto: con potencias iguales la ronda es larga y acaba en empate; los BURST casi no ocurren y la defensa (resistencia a burst 95–100) no pesa; falta decisión de diseño sobre daño/burst antes de tocar la física.
+
+
+## 2026-12-28 · Puntería implementada
+
+- Resuelto: puntería horizontal ±18° con ↑/↓ en `READY` (`aim_test` PASS; `main.gd`, `main.tscn` con el bloque de carga centrado); cuenta atrás con token `_countdown_id` para que un reset cancele la corrutina pendiente.
+- Abierto: equilibrio con potencias iguales (SPIN 0/0 a ~33 s, sin BURST, defensa 95–100; decisión de diseño pendiente), altura de lanzamiento (sin control), CPU sin puntería, 2P secuencial, regla de no-contacto, colisión manual fuera de `_integrate_forces`, playtest humano, lint independiente.
+
+
+## 2026-12-28 · Fase R1 (base de física real) implementada
+
+- Hecho: cuenco real (trimesh), contactos bey-bey de Jolt con lectura de impacto antes del solver, fuera rebote/teletransporte manuales y fuerzas guionizadas, giro como estado de energía con decaimiento por fricción de punta/LAD, física a 120 Hz, `physics_realism_test` nuevo y suite 21/21; matriz con finales variados (OVER/XTREME/SPIN, 2–26 s).
+- Abierto (Fase R): R2 bits/puntas (flat/ball/needle: fricción, altura, flower pattern), R3 masas reales por blade (32/53/37,4 g), recoil, giro opuesto left/right y burst por ratchet con rango amplio de defensa, R4 X-Dash de engranajes con coste de giro, R5 lanzamiento (altura/ángulo/sentido de giro), regla de no-contacto y 2P simultáneo. Playtest gráfico y lint pendientes.
+
+
+## 2026-12-28 · Fase R2 (bits/puntas y masas reales) implementada
+
+- Hecho: perfiles físicos por bit (FLAT/TAPER/NEEDLE/GEAR) aplicados desde el código del bit de cada blade; masas reales por hoja (32/53/37,4 g); ficha del selector con `· Bit`; `bit_test` nuevo (patrón flor 6,35 u vs 2,30 u del needle, más giro conservado); `movement_spin_test` adaptado a lanzamientos individuales; suite 22/22; `ui_shot.png` revisado.
+- Abierto: R3 recoil por hoja/giro opuesto left-right/burst por ratchet (rango de defensa amplio), R4 X-Dash de engranajes con coste de giro, R5 lanzamiento (altura/ángulo/sentido) y reglas (no-contacto, 2P simultáneo). Playtest gráfico y lint pendientes.
+
+
+## 2026-12-28 · Fase R3 (defensa/ratchet, recoil, giro opuesto) implementada
+
+- Hecho: `burst_resistance` 60–140 + factor por dientes de ratchet; recoil por hoja = rebote físico real del material + absorción/retroceso en el burst; giro opuesto left/right con drenaje y robo de giro; `recoil_burst_test` nuevo; suite 23/23; matriz y cruzada con finales variados (OVER/SPIN, 4–26 s).
+- Abierto: R4 X-Dash de engranajes (v = ω·r, coste de giro, redirección al centro, frontal no engancha), R5 lanzamiento (altura/ángulo/sentido de giro), regla de no-contacto, 2P simultáneo, playtest gráfico y lint.
+
+
+## 2026-12-28 · Fase R4 (X-Dash de engranajes) implementada
+
+- Hecho: dientes de piñón por bit (16T/12T/10T/sin engranaje), `v_dash` proporcional a dientes y giro, coste de giro por energía ½mv² (16T ~2,7× el de 10T), redirección radial al centro, frontal/sin-engranaje/giro bajo/cooldown no enganchan; `xtreme_dash_test` reescrito; suite 23/23; dash real observado en diagnóstico y matriz variada.
+- Abierto: R5 lanzamiento (altura/ángulo/sentido de giro), regla de no-contacto a 3 s, 2P simultáneo, audio/mobile/export, playtest gráfico y lint.
+
+
+## 2026-12-28 · Fase R5 (lanzamiento/reglas y 2P simultáneo) implementada — Fase R completa
+
+- Hecho: altura de lanzamiento 5–20 cm en el menú (≤20 cm), 2P simultáneo (←/→ cargan a la vez, cuenta atrás al soltar ambos, P2 apunta con W/S, Lanzar rápido lanza ambos), regla de no-contacto a 3 s (reinicio sin puntos), `launch_rules_test` nuevo y `aim_test` adaptado; suite 24/24; capturas `ui_shot` y READY 2P revisadas.
+- Abierto: playtest gráfico de toda la Fase R; audio/mobile/export; Fase 2 (física por piezas, 3on3, cleanup legacy); lint independiente (gdlint no instalado); sin blades left-spin jugables.
+- R6 (cuenco real y carril Xtreme recolocado) implementada: perfil de cuenco con carril peraltado y asimetría, banda Xtreme en r 1,53–2,38, fuera el reinicio por no-contacto, tests adaptados, suite 24/24; pendiente playtest gráfico.
+- R7 (sensación de velocidad/giro, orientación oficial Z y estadio iluminado con color): giro visible 10 Hz, orbit_speed 3,2, lanzamiento 1,3/potencia, salidas a un costado, winding del cuenco corregido, materiales/anillos/luces; suite 24/24; pendiente playtest.
+- R8: giro visible 22 Hz (precesión física 2,4 y visual 2,8) con FX SpinRing asimétrico; pista lisa parecida al original (128 segmentos, borde claro sin cincho negro, sin dientes Xtreme ni marcas radiales, foso exterior visible y medallón central); muro 0,40x0,19; proportions_test ajustado; suite 24/24.
+- R9: blade más rápido (orbit 4,8, suelo de giro, factores por bit), saltos 1–3 cm (surface hold + tope vy + bounce bajo), contactos 12–60/ronda (atracción mutua, fase propia, wobble 38°) y righting 4,0; suite 24/24.
+- 2026-12-29 · Fase R10: giro 26 Hz con estela más larga, banner «¡GANA <blade>!» a 62 px + FX 3D, potencia ampliada (spin 0,35–1,25, carrera 0,65–1,15, velocidad 0,80–1,10, daño 0,75–1,35) y 4 temas de estadio con selector (misma geometría/física). Suite 24/24; capturas stadium_r10/result_r10 revisadas.
+- 2026-12-29 · Fase R10: giro 26 Hz con estela de 5 segmentos, banner «¡GANA <blade>!» a 62 px + FX 3D, potencia ampliada (spin 0,35–1,25, carrera 0,65–1,15, velocidad 0,80–1,10, daño 0,75–1,35) y 4 temas de estadio con selector (misma geometría/física). Suite 24/24; captura stadium_r10 revisada.
+- 2026-12-29 · R10b: primer choque con cierre < 6,0 es toque (sin daño/giro); ≥ 6,0 daño completo y puede cerrar. P2 2,3 toque, P3 6,5 y P4 8,5 completos. Suite 24/24.
+- 2026-12-29 · R10c: giro visual 28 Hz (límite legible a 60 fps) y estela de 7 segmentos; física/precesión intactas. Suite 24/24.
+- 2026-12-29 · R10d: centro plano (quitado plato/marcador dorado, placa 2 mm bajo el suelo, cresta 0,02). El lane no se subió. Suite 24/24.
+
+- 2026-12-29 · R11/R12: centro plano con dorado a ras (radio 0,22, 3 mm), cresta 0,015 y cuenco 0,06; giro visual con caída progresiva y parada < 3,5 %; `SpinRing` 7 segmentos a 1,95×; cámara 8,4/-30°; lanzador con `Grip`, `LoadingPin` deslizante y `PowerLED`; tema clásico con más contraste y luces 1,8/1,6. Suite 24/24; capturas `stadium_top_r11.png`, `launcher_charging_r12.png`, `battle_r12c.png`.
+
+- 2026-12-29 · R13: anillo tornado solo pintado (fuera toro de 2 cm y `ridge_bump` 0,0); una sola línea dorada plana a radio 1,57; centro 0,060→0,030 sin escalón. Suite 24/24; capturas `stadium_flat_r13.png` y `battle_r13.png`.
+
+- 2026-12-29 · R14/R15: miniaturas reales de blades (menú 68 px y HUD 48 px), tipografía reescalada, 3 tipos de lanzador con cuerpo/color/números propios (Estándar, Turbo ×1,12 y Precisión ±24°), miniaturas de lanzador en el menú y retrato 172×172 del ganador con glow. Suite 24/24; capturas `menu_r15.png`, `battle_r14.png`, `winner_r15.png`.
+
+- 2026-12-29 · R16: 16 blades jugables (11 nuevos con stats, bit, masa, suerte y truco), modelos de pie tumbados, factor suerte 0,80–1,20 con crítico, 5 tipos de truco con aviso central y rasgos físicos por estadio (agarre/desgaste/X-Dash/rebote). Suite 24/24; capturas `menu_r16.png`, `battle_r16.png`, `trick_r16.png`.
+
+- 2026-12-29 · R17: lanzadores fuera de la pista (z ±3.28, x ±1.05, luz y franjas), sin números 2/3 en el estadio, marcador blade (`ui/score_board.gd`) con nombres de blade y cifra 46 px, cámara automática del lado de P1 (-47°/9.6 en preparación, -32°/8.9 en combate, foco suave, C cicla), suelo sin deslumbramiento. Suite 24/24; capturas `ready_r17.png`, `battle_r17.png`, `menu_r17.png`.
+
+- 2026-12-29 · R18/R19: splash animado (2,5 s o clic/tecla) con `boot_splash` nativo; estadio oficial BX-10 Xtreme generado en código (squircle 2,8, huella 3,08×3,01, cuenco 0,07, muro 0,42) y 6 pistas con forma/física propias (Oficial, Clásico, Óvalo Coliseo, Octágono Fortaleza, Velódromo, Búnker) con `boundary_radius(theta)`, colisión de muro por forma y cámara escalada por huella; nombre del elemento en el status al listar estadio/lanzador/blade (hover `id_focused`); chip dorado «R · MENÚ» / «R · REINICIAR» en la arena. Tests nuevos `stadium_shapes_test`, `splash_test`, `ui_selectors_test`; `contact_test` a potencia 4,0 (R10b: el cruce a 3,0 cae en 5,4 m/s, umbral 6,0). Thumbnail en las listas: OptionButton con icono de 36 px (blades y lanzador) y vista previa del marco grande al pasar por la lista (vuelve al cerrar). Layout del menú: Status con 46 px reservados y separación del VBox 8→6. Suite 27/27; capturas `splash_r18.png`, `menu_r18.png`, `menu_r18_estadio.png`, `ready_r18_*.png` (6), `battle_r18_official.png`, `battle_r18_oval.png`.

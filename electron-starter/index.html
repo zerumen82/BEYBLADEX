@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BEYBLADEX - Batalla Simple</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      overflow: hidden; 
+      background: #0a0a1f; 
+      font-family: 'Segoe UI', sans-serif;
+    }
+    #canvas-container { width: 100%; height: 100%; }
+    #ui {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      pointer-events: none;
+    }
+    #top-bar {
+      position: fixed; top: 0; left: 0; right: 0; height: 50px;
+      background: rgba(10,10,31,0.9); border-bottom: 1px solid #333;
+      z-index: 100; display: flex; align-items: center; padding: 0 20px;
+    }
+    #top-bar h1 { color: #ffd700; font-size: 1rem; letter-spacing: 2px; }
+    #status {
+      position: fixed; top: 60px; left: 20px; 
+      background: rgba(10,10,31,0.8); padding: 10px 15px;
+      border-radius: 6px; color: #e0e0ff; z-index: 90;
+    }
+    #stats {
+      position: fixed; top: 60px; right: 20px; 
+      width: 180px; background: rgba(10,10,31,0.8);
+      border: 1px solid #333; border-radius: 6px; padding: 12px;
+      z-index: 90; color: #e0e0ff;
+    }
+    #stats h2 { color: #ff69b4; font-size: 0.7rem; margin-bottom: 8px; }
+    .stat { margin: 4px 0; font-size: 0.65rem; }
+    .stat-label { color: #88aaff; }
+    .stat-value { color: #ffd700; font-weight: bold; }
+    #info {
+      position: fixed; bottom: 20px; left: 20px; 
+      color: #666; font-size: 0.65rem;
+    }
+    .btn {
+      position: fixed; bottom: 20px; right: 20px;
+      padding: 12px 24px; background: linear-gradient(135deg, #ff69b4, #ffd700);
+      color: #0a0a1f; border: none; border-radius: 20px;
+      font-weight: bold; cursor: pointer; font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <div id="ui">
+    <div id="top-bar">BEYBLADEX BATTLE SYSTEM</div>
+    <div id="status">Preparando arenas...</div>
+    <div id="stats">
+      <h2>ATACANTE</h2>
+      <div class="stat"><span class="stat-label">Spin:</span> <span class="stat-value" id="a-spin">0</span></div>
+      <div class="stat"><span class="stat-label">Energy:</span> <span class="stat-value" id="a-energy">100</span></div>
+      <hr style="margin: 8px 0; border-color: #333;">
+      <div id="d-stats">
+        <h2>DEFENSOR</h2>
+        <div class="stat"><span class="stat-label">Spin:</span> <span class="stat-value" id="d-spin">0</span></div>
+        <div class="stat"><span class="stat-label">Energy:</span> <span class="stat-value" id="d-energy">100</span></div>
+      </div>
+    </div>
+    <div id="info"></div>
+    <button class="btn" id="fight-btn">INICIAR PELEA</button>
+  </div>
+  <canvas id="canvas-container"></canvas>
+
+  <script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+    
+    // Game state
+    const state = { phase: 'ready', round: 0, attackerWins: 0, defenderWins: 0 };
+    
+    // Beyblade templates
+    const templates = {
+      rush: { name: 'Rush Bomber', color: 0xe74c3c, speed: 0.04, power: 80, def: 30, special: 'crash' },
+      defense: { name: 'Fortress', color: 0x2c3e50, speed: 0.02, power: 30, def: 80, special: 'guard' },
+      stamina: { name: 'Sprider', color: 0xf1c40f, speed: 0.03, power: 50, def: 50, special: 'endurance' }
+    };
+    
+    // Three.js setup
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 100);
+    camera.position.set(0, 10, 15);
+    
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(window.devicePixelRatio);
+    document.getElementById('canvas-container').appendChild(renderer.domElement);
+    
+    // Lights
+    scene.add(new THREE.AmbientLight(0x444466, 0.5));
+    const dl = new THREE.DirectionalLight(0xffffff, 1); dl.position.set(10,15,10); scene.add(dl);
+    
+    // Arena
+    const arena = new THREE.Mesh(
+      new THREE.RingGeometry(5, 5.5, 32),
+      new THREE.MeshStandardMaterial({ color: 0x1a1a3a })
+    );
+    arena.rotation.x = -Math.PI/2; arena.position.y = -0.1; arena.receiveShadow = true;
+    scene.add(arena);
+    
+    // Center circle
+    const center = new THREE.Mesh(
+      new THREE.SphereGeometry(0.3, 16, 16),
+      new THREE.MeshStandardMaterial({ color: 0xffd700 })
+    ); center.position.y = 0.01; scene.add(center);
+    
+    // Create Beyblades
+    function createBeyblade(template, xPos, team) {
+      const bey = { template, team, energy: 100, spin: 0, angle: Math.random()*Math.PI*2 };
+      
+      // Energy Ring
+      const er = new THREE.Mesh(
+        new THREE.TorusGeometry(2.8, 0.35, 16, 32),
+        new THREE.MeshStandardMaterial({ 
+          color: template.special === 'crash' ? 0xff0000 : template.special === 'guard' ? 0x00ff00 : 0xf1c40f,
+          emissiveIntensity: 0.2
+        })
+      ); er.rotation.x = Math.PI/2; er.position.y = 3.5; scene.add(er);
+      
+      // Frame
+      const fr = new THREE.Mesh(
+        new THREE.TorusGeometry(2.2, 0.6, 16, 32),
+        new THREE.MeshStandardMaterial({ color: template.color, metalness: 0.7, roughness: 0.4 })
+      ); fr.rotation.x = Math.PI/2; fr.position.y = 1.8; scene.add(fr);
+      
+      // Disc
+      const dc = new THREE.Mesh(
+        new THREE.CylinderGeometry(2, 2, 0.4, 32),
+        new THREE.MeshStandardMaterial({ color: 0x2c3e50, metalness: 0.9 })
+      ); dc.rotation.x = Math.PI/2; dc.position.y = 0.8; scene.add(dc);
+      
+      // Blade
+      const blade = new THREE.Mesh(
+        new THREE.ConeGeometry(0.5, 4, 32),
+        new THREE.MeshStandardMaterial({ color: 0xc0392b })
+      ); blade.rotation.x = Math.PI/4; blade.rotation.z = Math.PI/8; blade.position.y = -2; scene.add(blade);
+      
+      // Tip
+      const tip = new THREE.Mesh(
+        new THREE.ConeGeometry(0.2, 1.2, 16),
+        new THREE.MeshStandardMaterial({ color: 0x9b59b6 })
+      ); tip.position.set(0,-3.5,0); tip.rotation.x = Math.PI; scene.add(tip);
+      
+      // Group
+      const group = new THREE.Group();
+      group.add(er, fr, dc, blade, tip);
+      group.position.x = xPos;
+      group.userData = { template, team, energy: 100 };
+      scene.add(group);
+      
+      return { group, energy: 100, spin: 0, template };
+    }
+    
+    const attacker = createBeyblade(templates.rush, -5, 'attacker');
+    const defender = createBeyblade(templates.defense, 5, 'defender');
+    
+    // Physics
+    let gameTime = 0;
+    const FIXED = 1/60;
+    
+    function physics() {
+      if (state.phase !== 'fighting') return;
+      gameTime += FIXED;
+      
+      // Update spins
+      attacker.spin += attacker.template.speed * FIXED * 30;
+      defender.spin += defender.template.speed * FIXED * 30;
+      
+      // Rotate meshes
+      attacker.group.rotation.z += attacker.template.speed * FIXED * 15;
+      defender.group.rotation.z += defender.template.speed * FIXED * 15;
+      
+      // Collision detection
+      const dx = attacker.group.position.x - defender.group.position.x;
+      const dy = attacker.group.position.y - defender.group.position.y;
+      const dz = attacker.group.position.z - defender.group.position.z;
+      const dist = Math.sqrt(dx*dx + dy*dy + dz*dz);
+      
+      if (dist < 10 && state.phase === 'fighting') {
+        // Energy transfer
+        const damage = Math.abs(attacker.spin) * 0.1;
+        defender.energy = Math.max(0, defender.energy - damage);
+        attacker.energy = Math.max(0, attacker.energy - damage * 0.5);
+        
+        // Knock-out check
+        if (defender.group.position.y > 5 || attacker.group.position.y > 5) {
+          state.phase = 'finished';
+          const winner = defender.group.position.y > 5 ? 'ATACANTE' : 'DEFENSOR';
+          document.getElementById('status').textContent = `${winner} GANA - ¡Caída del arena!`;
+          setTimeout(() => location.reload(), 2000);
+        }
+        
+        if (defender.energy <= 0) {
+          state.phase = 'finished';
+          document.getElementById('status').textContent = 'ATACANTE GANA - ¡Beyblade destruido!';
+          setTimeout(() => location.reload(), 2000);
+        }
+        if (attacker.energy <= 0) {
+          state.phase = 'finished';
+          document.getElementById('status').textContent = 'DEFENSOR GANA - ¡Beyblade destruido!';
+          setTimeout(() => location.reload(), 2000);
+        }
+      }
+    }
+    
+    // UI update
+    function updateUI() {
+      document.getElementById('a-spin').textContent = attacker.spin.toFixed(1);
+      document.getElementById('a-energy').textContent = Math.max(0, attacker.energy).toFixed(0);
+      document.getElementById('d-spin').textContent = defender.spin.toFixed(1);
+      document.getElementById('d-energy').textContent = Math.max(0, defender.energy).toFixed(0);
+    }
+    
+    // Start battle
+    document.getElementById('fight-btn').addEventListener('click', () => {
+      if (state.phase === 'ready') {
+        state.phase = 'fighting';
+        document.getElementById('status').textContent = '¡PELEA INICIADA!';
+        setTimeout(() => document.getElementById('status').style.display='none', 1500);
+      }
+    });
+    
+    // Animation
+    let lt = 0;
+    function anim(t) {
+      requestAnimationFrame(anim);
+      const dt = (t - lt) / 1000; lt = t;
+      physics();
+      updateUI();
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(anim);
+    
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+# Node (legacy TS/Electron prototype)
+node_modules/
+npm-debug.log*
+
+# Godot cache
+beebladex/.godot/
+
+# OS junk
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Editor temp
+*.swp
+*~

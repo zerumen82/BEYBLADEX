@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/stadium.gd" id="1_stadium"]
+[ext_resource type="PackedScene" path="res://assets/models/beyblade_x_-_stadium.glb" id="2_model"]
+
+[node name="Stadium" type="Node3D"]
+script = ExtResource("1_stadium")
+
+[node name="ImportedModel" parent="." instance=ExtResource("2_model")]
