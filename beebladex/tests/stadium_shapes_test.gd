@@ -32,8 +32,27 @@ func _process(_delta: float) -> bool:
 	ok = ok and t.has("grip") and t.has("wear") and t.has("dash") and t.has("bounce")
 	ok = ok and inst.shape_kind == str(t["shape"])
 	ok = ok and str(inst.get_theme()["name"]) == tag
-	ok = ok and absf(float(inst.boundary_radius(0.0)) - float(t["battle_x"]) * GameConfig.ARENA_SCALE) < 0.02
-	ok = ok and absf(float(inst.boundary_radius(PI * 0.5)) - float(t["battle_z"]) * GameConfig.ARENA_SCALE) < 0.02
+	if str(t["shape"]) in ["star", "cross", "pentagon", "hexagon", "triangle"]:
+		# R25: formas con lobulos (estrella de 5 picos, cruz de 4 brazos): el
+		# perfil no vale battle_x en los ejes; se mide el maximo y un valle.
+		var rmax := 0.0
+		var rmin := 99.0
+		for k in 96:
+			var rr: float = float(inst.boundary_radius(float(k) / 96.0 * TAU))
+			rmax = maxf(rmax, rr)
+			rmin = minf(rmin, rr)
+		var tgt := maxf(float(t["battle_x"]), float(t["battle_z"])) * GameConfig.ARENA_SCALE
+		# Poligonos: el apotema es battle_x (radio en theta = 0) y el vertice
+		# queda hasta 1,45 veces mas lejos. Lobulos (estrella/cruz): el maximo
+		# es battle_x y hay valles claros.
+		ok = ok and absf(float(inst.boundary_radius(0.0)) - tgt) < 0.03
+		if str(t["shape"]) in ["star", "cross"]:
+			ok = ok and absf(rmax - tgt) < 0.03 and rmin < rmax * 0.88
+		else:
+			ok = ok and rmax <= tgt * 1.45 and rmin > 0.9 * tgt
+	else:
+		ok = ok and absf(float(inst.boundary_radius(0.0)) - float(t["battle_x"]) * GameConfig.ARENA_SCALE) < 0.02
+		ok = ok and absf(float(inst.boundary_radius(PI * 0.5)) - float(t["battle_z"]) * GameConfig.ARENA_SCALE) < 0.02
 	for k in 16:
 		var a := float(k) / 16.0 * TAU
 		var br: float = float(inst.boundary_radius(a))

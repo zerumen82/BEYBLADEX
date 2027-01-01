@@ -2,12 +2,27 @@
 
 Fecha: 2026-12-31
 
+## 2027-01-02 · R26 · siete blades nuevas (17 -> 24) y catalogo verificado
+
+- `scripts/proc_blade.gd`: la constructora pasa a tabla (`STYLES`) con 8 estilos: lobulos 2-8, giro del aspa, dientes del trinquete (6-14) y punta (bola B/all N/aguja HN/tronco T/plana F). `build(kind)` sirve cualquier estilo y `kinds()` lista todos.
+- 7 modelos nuevos en el menu: Tigre Solar 3-60 F, Grifo Celeste 5-70 T, Tiburon Abisal 4-80 N, Escorpion Rojo 2-60 HN, Fenix Carmesi 6-70 TK, Dragon Glacial 5-80 B y Furia Cosmica 8-60 GU. Reparten ataque/defensa/resistencia, masas 45,5-53 g, suerte 45-70 y los cinco trucos; textos de una linea para que la ficha no pase de 4 renglones.
+- `tools/gen_blade_thumbs.gd` (necesita ventana): SubViewport 160x160 con luz clave + relleno, camara ortografica 3/4 (`size` 2,5) y fondo transparente -> `ui/blades/<kind>.png` (8 archivos, incluida Nova Lynx regenerada).
+- Estadios: se regeneran las 13 miniaturas (`st_7`..`st_12` nuevas) y la portada anuncia «13 pistas · 24 blades».
+- Test nuevo `blade_catalog_test.gd`: 24 nombres unicos, bit valido en `BIT_CODES`, truco valido, miniatura real >= 64 px, malla procedural con >= 8 piezas, y para las 8 inventadas masa/reparto/suerte/textos en rango. Suite **48/48**.
+
 ## 2027-01-01 · R24 · miniaturas de estadio en el menu
 
 - `tools/gen_stadium_thumbs.gd` instancia cada estadio real en un `SubViewport` ortografico cenital (160x160, fondo transparente) y guarda `ui/stadiums/st_<i>.png` (8 archivos).
 - `main.gd`: la lista de estadios usa `add_icon_item` con la miniatura a 36 px; junto al selector hay un `StadiumThumb` de 46 px que cambia al elegir y al pasar por la lista (`_apply_stadium_thumb`), con vuelta al elegido al cerrar.
 - Encaje: `footprint_radius()` es la diagonal de la base, no el semiejer; con el se recortaba el muro. El encuadre usa `max(outer_x, outer_z) * 2.16`.
 - Test nuevo `stadium_thumbs_test.gd` (existencia y tamano de los PNG, iconos, vista previa, hover y vuelta). Suite **47/47**.
+
+## 2027-01-02 · R25 · seis estadios nuevos (7 -> 13)
+
+- `scripts/stadium.gd`: `boundary_radius()` entiende cinco formas mas — `pentagon` (apotema = `battle_half_x`), `hexagon`, `box` (norma del maximo, caja 3,08x2,60), `star` (5 lobulos `absf(cos(2,5·theta))`, profundidad en `shape_power`) y `cross` (4 brazos, `absf(cos(2·theta))`). Todo lo demas (cuenco, muro, carril, zonas, spawn) ya derivaba del perfil, asi que cada pista hereda forma, rebote y agarre propios.
+- Temas 8-12: Pentagono Sello, Hexagono Prisma, Caja Fuerte, Estrella Nova y Cruz Grieta, cada uno con paleta, `trait`/`desc` y `grip/wear/dash/bounce`.
+- `tests/stadium_shapes_test.gd`: poligonos y lobulos se validan por perfil (radio en theta = 0 igual al apotema, maximo acotado, valles en estrella/cruz) en vez de exigir `battle_x`/`battle_z` en los ejes; `stadium_hyperion_test` espera 13 temas.
+- Suite **48/48**.
 
 ## 2027-01-01 · R27 · melodias 8-bit de victoria, derrota y fanfarria
 

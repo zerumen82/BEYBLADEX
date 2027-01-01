@@ -1,5 +1,12 @@
 # BEYBLADEX - Bitácora (memory)
 
+## 2027-01-02 - R25/R26 (13 estadios, 24 blades)
+
+- **OJO (poligonos):** un triangulo regular con apotema = `battle_half_x` tiene el vertice al doble de distancia y se sale de la base; se cambio por pentagono (vertice a 1,24x). Si se anade otro poligono, comprobar `max(boundary_radius)` contra `outer_x`.
+- **OJO (test de formas):** `boundary_radius(PI/2)` ya no vale `battle_z` en pentagono/hexagono/estrella/cruz; el test mide el perfil (radio en 0, maximo y valles).
+- `proc_blade.gd`: `STYLES` con lobulos/giro/dientes/punta; `kinds()` enumera. Miniaturas con `tools/gen_blade_thumbs.gd` (necesita ventana, camara ortografica 3/4, `size` 2,5).
+- Las 16 blades reales conservan masas 32/37,4/53 g y textos largos: `blade_catalog_test.gd` solo aplica el filtro estricto a las `proc://`.
+
 ## 2027-01-01 - R24 (miniaturas de estadio)
 
 - Generador: `tools/gen_stadium_thumbs.gd` (necesita ventana; `SubViewport` con `transparent_bg`, camara ortografica a 8 m mirando abajo, `cam.size = max(outer_x, outer_z) * 2.16`).

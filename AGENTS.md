@@ -2,7 +2,7 @@
 
 **Repository:** BEYBLADEX  
 **Path:** D:\PROJECTS\BEYBLADEX  
-**Status:** Prototipo jugable Godot 4.8, 17 blades y ocho estadios. El colisionador actual tiene diámetro 0,32; hay mando y teclado, carga por mantener/soltar, marcador unificado, impulso y defensa, y melodías electrónicas de 3 s. El mando DragonRise físico usa botones 1–4 y Select para volver al menú; la validación física completa del lanzamiento y Select sigue pendiente. Estado verificado en `docs/STATUS.md`; guía en `docs/GUIA_DEL_JUEGO.md`, arquitectura en `docs/ARQUITECTURA.md` y propuestas en `docs/MEJORAS_JUGABILIDAD.md`.
+**Status:** Prototipo jugable Godot 4.8, 24 blades y trece estadios. El colisionador actual tiene diámetro 0,32; hay mando y teclado, carga por mantener/soltar, marcador unificado, impulso y defensa, y melodías electrónicas de 3 s. El mando DragonRise físico usa botones 1–4 y Select para volver al menú; la validación física completa del lanzamiento y Select sigue pendiente. Estado verificado en `docs/STATUS.md`; guía en `docs/GUIA_DEL_JUEGO.md`, arquitectura en `docs/ARQUITECTURA.md` y propuestas en `docs/MEJORAS_JUGABILIDAD.md`.
 
 Los incrementos R siguientes son **históricos**: sus cifras y controles pueden haber cambiado; prevalece el estado vigente anterior y `docs/STATUS.md`.
 
@@ -26,6 +26,7 @@ Resultados vigentes en docs/STATUS.md; playtest gráfico, audio/mobile/export y 
 - R21: **menú por teclado** (↑↓ fila, ←→ valor, Enter/Espacio jugar, fila resaltada y rótulo de teclas), **X-Impulso** en combate (Espacio P1 / Enter P2 en 2P: 2,4 m/s hacia el rival, cuesta 12 % del giro, recarga 2,5 s, medidor y destello), **pista 7 «Diamante Solar»** (rombo, rebote +12 %) y **blade 17 «Nova Lynx 5-80 B»** (malla generada en código con `scripts/proc_blade.gd` vía `proc://`, thumbnail `ui/blades/nova_lynx.png`). R21b tras playtest: giro visible 27 Hz (34 Hz se veía al revés por aliasing a 60 fps), precesión visual 1,6 y aro de giro más marcado; impactos metálicos (parciales inarmónicos) y X-Dash/X-Impulso como latigazo (se quita la cremallera). Tests nuevos `menu_keys_test.gd`, `boost_test.gd`.
 
 - R22 (maquetación y mando visible): el **menú entra entero en 1280×720** (separación 4, título 32 px, estado 42 px, texto de Nova Lynx en una línea), **ayudas de una línea** por estado, **R/Esc con confirmación** de 2 s («R OTRA VEZ = MENÚ»), **resultado sin texto duplicado** (titular 46 px con escala 1,12, retrato a la izquierda y Enter/Espacio para seguir con `_result_continue()` y contador `_result_id`), **marcador de jugador** (`PlayerMarker`: aro + «P1»/«P2», cian/naranja, plano en el suelo, oculto al hacer burst) y splash a «7 pistas · 17 blades». Tests nuevos `ui_layout_test.gd`, `player_marker_test.gd`; suite 45/45.
+- R25/R26: **13 estadios** (`boundary_radius` admite `pentagon`, `hexagon`, `box`, `star` de 5 lóbulos y `cross` de 4 brazos; temas 8–12 con paleta y rasgos propios) y **24 blades** (7 nuevas procedurales desde la tabla `STYLES` de `scripts/proc_blade.gd`: lóbulos, giro, dientes y punta; miniaturas con `tools/gen_blade_thumbs.gd`). Test nuevo `blade_catalog_test.gd`; `stadium_shapes_test` valida polígonos/lóbulos por perfil. Suite 48/48.
 
 ## Initialization / Setup
 

@@ -1,5 +1,11 @@
 ## 2027-01-01 - R24: miniaturas de estadio en el menu principal
 
+## 2027-01-02 - R25/R26: 13 estadios y 24 blades
+
+- Estadios 8-12: `pentagon`, `hexagon`, `box`, `star` (5 lobulos) y `cross` (4 brazos) en `stadium.gd::boundary_radius`; temas Pentagono Sello, Hexagono Prisma, Caja Fuerte, Estrella Nova y Cruz Grieta.
+- Blades 18-24: `proc_blade.gd` con tabla `STYLES` (lobulos, giro, dientes, punta) y 7 modelos nuevos; `tools/gen_blade_thumbs.gd` genera las 8 miniaturas procedurales.
+- Tests: `blade_catalog_test.gd` nuevo; `stadium_shapes_test` valida poligonos/lobulos por perfil; `stadium_hyperion_test` a 13. Suite **48/48**.
+
 - `tools/gen_stadium_thumbs.gd`: SubViewport ortografico cenital por estadio -> `ui/stadiums/st_<i>.png` (160 px).
 - `main.gd`: iconos en `stadium_select` y `StadiumThumb` de 46 px junto al selector; se actualiza al elegir y al pasar por la lista.
 - Test `stadium_thumbs_test.gd`; suite **47/47**.

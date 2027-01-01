@@ -96,6 +96,61 @@ const THEMES := [
 	 "base": Color(0.02,0.03,0.06), "warm": Color(1.0,0.88,0.72), "cool": Color(0.40,0.75,1.0),
 	 "trait": "Pista Hyperion", "desc": "Huella 95×92 cm, base elevada, carriles peraltados y anillo de aceleración.",
 	 "grip": 1.03, "wear": 1.0, "dash": 1.04, "bounce": 1.0, "hyperion": true},
+	# 8 · Pentagono: cinco lados que devuelven el golpe en angulo raro.
+	{"name": "Pentagono Sello", "shape": "pentagon",
+	 "battle_x": 2.10, "battle_z": 2.10, "outer_x": 2.98, "outer_z": 2.98,
+	 "wall_height": 0.44, "wall_thickness": 0.19, "bowl_depth": 0.07,
+	 "rim_edge_height": 0.52, "lane_inner_radius": 1.24, "asymmetry": 0.03,
+	 "floor": Color(0.16,0.20,0.16), "wall": Color(0.62,0.78,0.58),
+	 "rim": Color(0.82,0.90,0.76), "outer": Color(0.06,0.09,0.06), "gold": Color(0.96,0.82,0.28),
+	 "x": Color(0.24,0.86,0.42), "over": Color(1.0,0.42,0.22), "ring": Color(0.14,0.20,0.14),
+	 "base": Color(0.03,0.05,0.03), "warm": Color(0.96,0.95,0.72), "cool": Color(0.45,0.80,0.60),
+	 "trait": "Pista pentagonal", "desc": "Cinco esquinas: los ataques salen despedidos de lado.",
+	 "grip": 1.06, "wear": 0.98, "dash": 1.02, "bounce": 1.06},
+	# 9 · Hexagono: seis lados suaves, mucha linea de dash.
+	{"name": "Hexagono Prisma", "shape": "hexagon",
+	 "battle_x": 2.16, "battle_z": 2.16, "outer_x": 2.88, "outer_z": 2.88,
+	 "wall_height": 0.40, "wall_thickness": 0.18, "bowl_depth": 0.06,
+	 "rim_edge_height": 0.48, "lane_inner_radius": 1.52, "asymmetry": 0.05,
+	 "floor": Color(0.20,0.18,0.30), "wall": Color(0.70,0.66,0.90),
+	 "rim": Color(0.86,0.84,0.98), "outer": Color(0.07,0.06,0.12), "gold": Color(1.0,0.78,0.32),
+	 "x": Color(0.62,0.42,1.0), "over": Color(1.0,0.34,0.48), "ring": Color(0.16,0.14,0.24),
+	 "base": Color(0.03,0.03,0.06), "warm": Color(0.92,0.88,1.0), "cool": Color(0.58,0.56,1.0),
+	 "trait": "Pista hexagonal", "desc": "Seis lados: rebotes cortos y X-Dash frecuente.",
+	 "grip": 1.0, "wear": 1.0, "dash": 1.10, "bounce": 0.94},
+	# 10 · Caja: rectangulo estrecho con paredes planas.
+	{"name": "Caja Fuerte", "shape": "box",
+	 "battle_x": 2.72, "battle_z": 2.24, "outer_x": 3.08, "outer_z": 2.60,
+	 "wall_height": 0.50, "wall_thickness": 0.21, "bowl_depth": 0.06,
+	 "rim_edge_height": 0.56, "lane_inner_radius": 1.50, "asymmetry": 0.02,
+	 "floor": Color(0.24,0.22,0.20), "wall": Color(0.66,0.64,0.60),
+	 "rim": Color(0.84,0.82,0.78), "outer": Color(0.08,0.07,0.06), "gold": Color(0.98,0.74,0.24),
+	 "x": Color(0.30,0.70,1.0), "over": Color(1.0,0.46,0.20), "ring": Color(0.18,0.17,0.15),
+	 "base": Color(0.04,0.04,0.03), "warm": Color(1.0,0.92,0.78), "cool": Color(0.50,0.70,1.0),
+	 "trait": "Pista caja", "desc": "Paredes planas: rebote -14 % y poco perdon al borde.",
+	 "grip": 1.04, "wear": 1.02, "dash": 0.98, "bounce": 0.86},
+	# 11 · Estrella: picos y valles que aceleran de lado a lado.
+	{"name": "Estrella Nova", "shape": "star", "shape_power": 0.42,
+	 "battle_x": 2.72, "battle_z": 2.72, "outer_x": 3.12, "outer_z": 3.12,
+	 "wall_height": 0.42, "wall_thickness": 0.18, "bowl_depth": 0.08,
+	 "rim_edge_height": 0.50, "lane_inner_radius": 1.46, "asymmetry": 0.06,
+	 "floor": Color(0.22,0.15,0.26), "wall": Color(0.86,0.66,0.90),
+	 "rim": Color(0.96,0.84,0.96), "outer": Color(0.09,0.05,0.11), "gold": Color(1.0,0.84,0.34),
+	 "x": Color(1.0,0.42,0.86), "over": Color(1.0,0.30,0.30), "ring": Color(0.18,0.12,0.22),
+	 "base": Color(0.04,0.02,0.05), "warm": Color(1.0,0.90,0.96), "cool": Color(0.70,0.58,1.0),
+	 "trait": "Pista estrella", "desc": "Cinco picos: elegir el pico decide el choque.",
+	 "grip": 0.94, "wear": 1.04, "dash": 1.14, "bounce": 1.04},
+	# 12 · Cruz: cuatro brazos con bolsillos profundos.
+	{"name": "Cruz Grieta", "shape": "cross", "shape_power": 0.46,
+	 "battle_x": 2.64, "battle_z": 2.64, "outer_x": 3.02, "outer_z": 3.02,
+	 "wall_height": 0.46, "wall_thickness": 0.19, "bowl_depth": 0.09,
+	 "rim_edge_height": 0.54, "lane_inner_radius": 1.44, "asymmetry": 0.05,
+	 "floor": Color(0.26,0.16,0.14), "wall": Color(0.80,0.52,0.46),
+	 "rim": Color(0.94,0.76,0.70), "outer": Color(0.10,0.06,0.05), "gold": Color(1.0,0.70,0.26),
+	 "x": Color(1.0,0.52,0.18), "over": Color(1.0,0.26,0.22), "ring": Color(0.20,0.12,0.11),
+	 "base": Color(0.05,0.03,0.03), "warm": Color(1.0,0.86,0.74), "cool": Color(0.95,0.62,0.50),
+	 "trait": "Pista cruz", "desc": "Cuatro brazos: el giro aguanta mas y el borde rebota.",
+	 "grip": 1.02, "wear": 1.06, "dash": 1.0, "bounce": 1.10},
 ]
 
 @export var theme: int = 0
@@ -212,6 +267,31 @@ func boundary_radius(theta: float) -> float:
 			var sector := TAU / 8.0
 			var rel := fposmod(theta + sector * 0.5, sector) - sector * 0.5
 			return battle_half_x / maxf(cos(rel), 0.25)
+		"pentagon":
+			# Pentagono regular con lado plano en theta = 0 (apotema =
+			# battle_half_x); el vertice queda a 1,24 veces el apotema.
+			var pent := TAU / 5.0
+			var rel_p := fposmod(theta + pent * 0.5, pent) - pent * 0.5
+			return battle_half_x / maxf(cos(rel_p), 0.25)
+		"hexagon":
+			var hex := TAU / 6.0
+			var rel_h := fposmod(theta + hex * 0.5, hex) - hex * 0.5
+			return battle_half_x / maxf(cos(rel_h), 0.25)
+		"box":
+			# Rectangulo: se toca el lado mas cercano (paredes rectas).
+			var kb := maxf(absf(c) / maxf(battle_half_x, 0.1), absf(s) / maxf(battle_half_z, 0.1))
+			return 1.0 / maxf(kb, 0.000001)
+		"star":
+			# Estrella de 5 puntas: 5 maximos y 5 valles; shape_power es la
+			# profundidad de los valles (0 = circulo, 1 = picos a cero).
+			var lobe := absf(cos(2.5 * theta))
+			var core := 1.0 - clampf(shape_power, 0.1, 0.9)
+			return battle_half_x * (core + (1.0 - core) * pow(lobe, 1.35))
+		"cross":
+			# Cruz de 4 brazos: |cos(2 theta)| da los 4 maximos.
+			var arm := absf(cos(2.0 * theta))
+			var core2 := 1.0 - clampf(shape_power, 0.1, 0.9)
+			return battle_half_x * (core2 + (1.0 - core2) * pow(arm, 1.5))
 		_:
 			if absf(battle_half_x - battle_half_z) > 0.001:
 				var e2 := pow(c / maxf(battle_half_x, 0.1), 2.0) + pow(s / maxf(battle_half_z, 0.1), 2.0)
