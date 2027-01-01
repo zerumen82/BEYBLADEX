@@ -122,7 +122,7 @@ func _draw() -> void:
 	draw_string(bold_font, Vector2(0, c.y + 195.0 * k), "BEYBLADEX", HORIZONTAL_ALIGNMENT_CENTER, w, int(76.0 * k), Color(1, 1, 1, 1))
 	var tag := "PROTOTIPO · BEYBLADE X SIM"
 	draw_string(semi, Vector2(0, c.y + 230.0 * k), tag, HORIZONTAL_ALIGNMENT_CENTER, w, int(16.0 * k), Color(0.45, 0.82, 1.0, 1.0))
-	var tag2 := "Estadio oficial Xtreme · 6 pistas · 16 blades · física real"
+	var tag2 := "Estadio oficial Xtreme · 7 pistas · 17 blades · física real"
 	draw_string(semi, Vector2(0, c.y + 254.0 * k), tag2, HORIZONTAL_ALIGNMENT_CENTER, w, int(14.0 * k), Color(0.60, 0.68, 0.80, 1.0))
 
 	# Barra de carga.

@@ -2,6 +2,16 @@
 
 Fecha: 2026-12-31
 
+## 2027-01-01 · R22 (maquetacion): menu, resultado, salida segura y marcador de jugador
+
+- **Menu entra completo.** `UI/Panel/VBox` separation 6 -> 4; Title 38 -> 32 px, Subtitle 13 -> 12 px, `Status` min-height 46 -> 42; el texto pro/con de Nova Lynx se acorta a una linea. Antes el panel pedia 704 px en 680 utiles y arrancaba en y = -4 (titulo cortado); ahora ningun control sale del viewport 1280x720.
+- **Ayudas de una linea.** `_update_status()` reescrita: un texto por estado, arreglada la errata «bess» del LAUNCH y anadido el caso «Esperando a la CPU...»; el rotulo del chip vive solo en `_refresh_menu_chip()`.
+- **Salida con confirmacion.** `R`/`Esc` llaman a `_request_exit_to_menu()`: el primer pulso arma 2 s (`EXIT_ARM_SECONDS`) y el chip muestra «R OTRA VEZ = MENU»; el segundo ejecuta. Antes un roce de R tiraba la ronda.
+- **Resultado limpio.** Con ganador se oculta `ResultLabel` (el texto salia 3 veces), el titular baja a 46 px con escala 1,12 y el retrato se mueve (offsets -226/-54) para no pisarlo; la partida ganada usa 3 lineas y un rotulo a 40 px; el empate usa el rotulo pequeno de una linea. En RESULT, Enter/Espacio llaman a `_result_continue()` (siguiente batalla o nueva partida sin esperar los 2,5 s) y el contador `_result_id` impide que el temporizador viejo toque la ronda siguiente.
+- **Marcador de jugador.** `beyblade.gd::_build_player_marker/_update_player_marker`: aro toro + `Label3D` «P1»/«P2» (cian P1, naranja P2) con `top_level`, plano en el suelo, visible solo con la peonza en juego y oculto al hacer burst. `proportions_test.gd` lo ignora igual que `SpinRing`.
+- **Splash:** recuento actualizado a «7 pistas · 17 blades».
+- **Tests nuevos:** `ui_layout_test.gd` (barrido de 17 blades, 7 pistas, 3 lanzadores y 4 alturas; menu, HUD, resultado con ganador, partida ganada y empate; Enter de continuar, R/Esc con confirmacion y caducidad; vista 1365x768) y `player_marker_test.gd`. Suite **45/45**.
+
 ## 2027-01-01 · Marcador unificado y diagnóstico del mando
 
 - Corrección tras aclaración del usuario: dos barras separadas, una de giro por jugador; el riesgo de burst se conserva en texto sin una segunda barra.

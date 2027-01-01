@@ -1,5 +1,15 @@
 # BEYBLADEX - Bitácora (memory)
 
+## 2027-01-01 - R22 (maquetacion, resultado, salida segura y marcador de jugador)
+
+- **Menu:** separator 6 -> 4, Title 32 px, Subtitle 12, Status 42, texto de Nova Lynx en una linea. La medida de referencia es el propio panel: antes pedia 704 px en 680 utiles (arrancaba en y = -4).
+- **Ayudas:** un texto corto por estado en `_update_status()`; el chip del menu solo se toca en `_refresh_menu_chip()` (llamarlo desde `_update_status` duplicaba logica).
+- **Salida segura:** `R`/`Esc` -> `_request_exit_to_menu()` con `EXIT_ARM_SECONDS = 2.0` y chip «R OTRA VEZ = MENU»; el segundo pulso vuelve al menu. Caduca al expirar el contador en `_process`.
+- **Resultado:** con ganador se oculta `ResultLabel`; titular 46 px, escala 1,12, retrato en -226/-54; partida ganada en 3 lineas (40 px, offsets -84/84); empate con el rotulo pequeno. `_result_continue()` (Enter/Espacio) y `_result_id` para que el temporizador de 2,5 s de un resultado no pise la ronda nueva.
+- **Marcador de jugador:** `PlayerMarker` (`MarkerRing` toro + `MarkerTag` `Label3D`) con `top_level = true`; en `_process` se pega a x/z de la peonza con base identidad y altura 0; se oculta si `not launched or is_burst`. OJO: cualquier test que mida el AABB de la peonza debe ignorar `PlayerMarker` (igual que `SpinRing`), si no el bey mide 0,38 en vez de 0,26 y `proportions_test` falla.
+- **Splash:** «7 pistas · 17 blades» (estaba en 6 y 16).
+- **Tests:** `ui_layout_test.gd` (barridos + estados + Enter/R/Esc + vista 1365x768) y `player_marker_test.gd` (top_level, colores, plano en el suelo, burst). Suite **45/45**.
+
 ## 2026-12-30 (R20 + R21 + R21b · sonido, texturas, teclado, X-Impulso, pista/blade nuevas)
 
 - **R20:** `scripts/audio.gd` (13 cues procedurales, caché, `M` silencia); texturas triplanar procedurales de estadio; pulido de materiales de blade; SSAO + contraste + `RimLight3D`. Tests `audio_test.gd`, `realism_test.gd`.

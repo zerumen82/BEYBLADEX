@@ -1,3 +1,15 @@
+## 2027-01-01 - R22: maquetacion del menu, resultado limpio, salida con confirmacion y marcador de jugador
+
+- **Pedido:** tras el analisis de mejoras, arreglar los defectos de UI medidos (panel de 704 px en 680 utiles con el titulo cortado, ResultLabel partido en dos lineas bajo el retrato, ayudas repetidas y R que salia de la ronda al primer roce) y distinguir de un vistazo que peonza es de cada jugador.
+- **Menu:** separation 6 -> 4; Title 38 -> 32 px; Subtitle 13 -> 12 px; Status 46 -> 42 px; pro/con de Nova Lynx en una linea. Medido: ningun control sale de 1280x720 ni de 1365x768.
+- **Ayudas:** `_update_status()` reescrita con un texto por estado (arreglada la errata «bess»), chip del menu solo en `_refresh_menu_chip()`.
+- **Salida segura:** `_request_exit_to_menu()` arma 2 s (`EXIT_ARM_SECONDS`) con chip «R OTRA VEZ = MENU»; el segundo pulso ejecuta.
+- **Resultado:** `ResultLabel` oculto con ganador, titular 46 px + escala 1,12, retrato a -226/-54, partida ganada en 3 lineas y empate con rotulo de una linea; `_result_continue()` con Enter/Espacio y guarda `_result_id` contra el temporizador viejo de 2,5 s.
+- **Marcador de jugador:** `PlayerMarker` en `beyblade.gd` (toro + `Label3D` «P1»/«P2», cian/naranja, `top_level`, plano en el suelo, oculto al hacer burst). `proportions_test.gd` lo excluye como `SpinRing`.
+- **Splash:** «7 pistas · 17 blades».
+- **Tests:** nuevos `ui_layout_test.gd` y `player_marker_test.gd`. Suite **45/45**.
+
+
 ## 2026-12-30 · R21 + R21b: teclado, X-Impulso, pista y blade nuevas, giro visible y sonido metálico
 
 - **R21:** menú por teclado (↑↓ fila, ←→ valor, Enter jugar, fila dorada, rótulo `MenuKeys`), X-Impulso en combate (Espacio P1 / Enter P2 en 2P, 2,4 m/s hacia el rival, 12 % de giro, recarga 2,5 s, medidor), pista 7 «Diamante Solar» (rombo, rebote +12 %) y blade 17 inventada «Nova Lynx 5-80 B» (malla procedural `scripts/proc_blade.gd` vía `proc://`, thumbnail `ui/blades/nova_lynx.png`).
