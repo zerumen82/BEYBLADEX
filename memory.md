@@ -1,5 +1,11 @@
 # BEYBLADEX - Bitácora (memory)
 
+## 2027-01-01 - R22b (cierre de ronda): fuera corrutinas del resultado
+
+- El `await create_timer` de `_end_battle` podia dejar la ronda en RESULT para siempre si su guarda fallaba. Ahora es un contador en `_process`: `_result_wait` (<0 = sin espera), `_result_pending_sudden` y un vigilante que rearma 2,5 s si encuentra RESULT sin espera.
+- Un BURST sin contacto previo cuenta como OWN (+1, "Own Finish"), no como Burst: para probar el cierre por BURST en tests hay que marcar `contacted = true` antes de `_burst()`.
+- Test nuevo `result_flow_test.gd`. Suite **46/46**.
+
 ## 2027-01-01 - R22 (maquetacion, resultado, salida segura y marcador de jugador)
 
 - **Menu:** separator 6 -> 4, Title 32 px, Subtitle 12, Status 42, texto de Nova Lynx en una linea. La medida de referencia es el propio panel: antes pedia 704 px en 680 utiles (arrancaba en y = -4).

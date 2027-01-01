@@ -329,6 +329,12 @@ var menu_row: int = 0
 ## pulsada de más). _exit_arm_t > 0 = esperando el segundo R/Esc.
 const EXIT_ARM_SECONDS := 2.0
 var _exit_arm_t: float = 0.0
+## R23: el avance de la pantalla de resultado es un contador de segundos que
+## corre en _process, no una corrutina con await. Con await, si la espera se
+## perdía (ronda cerrada por BURST en mitad de otra espera), la pantalla se
+## quedaba colgada sin volver a READY. _result_wait < 0 = sin espera armada.
+var _result_wait: float = -1.0
+var _result_pending_sudden: bool = false
 ## R22: token del resultado para que un «Enter = siguiente» cancele el aviso
 ## automático de 2,5 s de una ronda ya superada.
 var _result_id: int = 0
@@ -2247,6 +2253,8 @@ func _result_continue() -> void:
 	if state != State.RESULT:
 		return
 	play_sfx("ui_tick", -2.0, 1.05)
+	_result_wait = -1.0
+	_result_pending_sudden = false
 	if match_over:
 		_start_match()
 	else:
@@ -2271,6 +2279,8 @@ func _start_match() -> void:
 
 func _reset_battle() -> void:
 	_gamepad_charge_prev.clear()
+	_result_wait = -1.0
+	_result_pending_sudden = false
 	_guard_hint_timer = 0.0
 	_impact_notice_timer = 0.0
 	if impact_notice != null:
@@ -3278,6 +3288,23 @@ func _process(_delta: float) -> void:
 		_exit_arm_t = maxf(0.0, _exit_arm_t - _delta)
 		if _exit_arm_t == 0.0:
 			_refresh_menu_chip()
+	# R23: avance de la pantalla de resultado (contador, sin corrutina).
+	if state == State.RESULT:
+		if match_over:
+			_result_wait = -1.0
+		elif _result_wait < 0.0:
+			# Vigilante: un resultado sin espera armada no puede quedarse colgado.
+			_result_wait = 2.5
+		else:
+			_result_wait -= _delta
+			if _result_wait <= 0.0:
+				_result_wait = -1.0
+				if _result_pending_sudden and sudden_death_restart:
+					sudden_death_restart = false
+				_result_pending_sudden = false
+				_reset_battle()
+	elif _result_wait >= 0.0:
+		_result_wait = -1.0
 	if p1_boost_cd > 0.0:
 		p1_boost_cd = maxf(0.0, p1_boost_cd - _delta)
 	if p2_boost_cd > 0.0:
@@ -3341,8 +3368,11 @@ func _finish_data(bey: Node) -> Dictionary:
 func _end_battle(result: Dictionary, fallback: String) -> void:
 	play_sfx("result", 0.0, 1.0)
 	state = State.RESULT
+	# R23: cada resultado arranca con la espera desarmada; la propia función
+	# la vuelve a armar al final si toca avanzar solo.
+	_result_wait = -1.0
+	_result_pending_sudden = false
 	_result_id += 1
-	var my_result := _result_id
 	_update_ui_screen()
 	_refresh_menu_chip()
 	var winner := str(result.get("winner", ""))
@@ -3425,22 +3455,21 @@ func _end_battle(result: Dictionary, fallback: String) -> void:
 		if winner_portrait != null:
 			winner_portrait.offset_top = -266.0
 			winner_portrait.offset_bottom = -94.0
+		_result_wait = -1.0
+		_result_pending_sudden = false
 		_set_hint("Enter = nueva partida · R = menú")
 		return
 	if sudden_death_restart:
 		_set_hint("Muerte rápida: nueva ronda en " + str(Config.SUDDEN_DEATH_DELAY) + " s... Enter = seguir")
-		await get_tree().create_timer(Config.SUDDEN_DEATH_DELAY).timeout
-		if my_result == _result_id and state == State.RESULT and sudden_death_restart and not match_over:
-			sudden_death_restart = false
-			_reset_battle()
+		_result_wait = Config.SUDDEN_DEATH_DELAY
+		_result_pending_sudden = true
 		return
 	var result_delay := 2.5
 	if winner != "" and melody_player != null and melody_player.stream != null:
 		result_delay = maxf(result_delay, melody_player.stream.get_length())
 	_set_hint("Siguiente batalla… Enter/A = seguir · R = menú")
-	await get_tree().create_timer(result_delay).timeout
-	if my_result == _result_id and state == State.RESULT and not match_over:
-		_reset_battle()
+	_result_wait = result_delay
+	_result_pending_sudden = false
 
 ## Muerte rápida para SPIN 0/0: hasta N rondas sin puntos; después se decide
 ## con el giro restante medido y, si está empatado, empate técnico.

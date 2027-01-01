@@ -1,3 +1,11 @@
+## 2027-01-01 - R22b: el resultado ya no depende de una corrutina
+
+- **Bug del usuario:** «cuando termina algun combate a veces si estalla se queda colgado».
+- **Causa:** `_end_battle` esperaba 2,5 s con `await get_tree().create_timer(...)` y solo reiniciaba si `my_result == _result_id and state == RESULT and not match_over`; si la guarda fallaba, no habia temporizador que rescatase la ronda.
+- **Arreglo:** espera contada en `_process` (`_result_wait`, `_result_pending_sudden`) con vigilante que rearma 2,5 s si falta; `_result_continue`, `_reset_battle` y `_end_battle` desarman/arman la espera de forma explicita.
+- **Test:** `result_flow_test.gd` (BURST auto, BURST+Enter, espera perdida, partida ganada por BURST, BURST doble, muerte subita). Suite **46/46**.
+
+
 ## 2027-01-01 - R22: maquetacion del menu, resultado limpio, salida con confirmacion y marcador de jugador
 
 - **Pedido:** tras el analisis de mejoras, arreglar los defectos de UI medidos (panel de 704 px en 680 utiles con el titulo cortado, ResultLabel partido en dos lineas bajo el retrato, ayudas repetidas y R que salia de la ronda al primer roce) y distinguir de un vistazo que peonza es de cada jugador.

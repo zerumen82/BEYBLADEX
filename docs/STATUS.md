@@ -2,6 +2,13 @@
 
 Fecha: 2026-12-31
 
+## 2027-01-01 · R22b · cierre de ronda sin corrutina (bug: «si estalla se queda colgado»)
+
+- **Sintoma reportado:** al terminar un combate por BURST la pantalla de resultado se quedaba fija. La espera de 2,5 s vivia en un `await get_tree().create_timer(...)` dentro de `_end_battle`; si la condicion de reanudacion (`my_result == _result_id and state == RESULT and not match_over`) no se cumplia, el `_reset_battle()` no se ejecutaba nunca y la ronda se quedaba colgada.
+- **Arreglo:** el avance de RESULT es ahora un contador (`_result_wait`, `_result_pending_sudden`) que corre en `_process`, sin corrutinas: si se pierde la espera, un vigilante la rearma a los 2,5 s. `_end_battle` desarma la espera al entrar, la arma al final (tiempo de la melodia incluido), y el caso de partida ganada la deja desarmada a proposito (espera a Enter/A).
+- **Evidencia:** BURST forzado en 6 instantes distintos (0 a 0,9 s tras el lanzamiento) con Enter y con temporizador; BURST natural con `burst_sensitivity` alto; empate por BURST doble; muere súbita por empate a giro; partida ganada por BURST.
+- **Test nuevo:** `result_flow_test.gd`. Suite **46/46**.
+
 ## 2027-01-01 · R22 (maquetacion): menu, resultado, salida segura y marcador de jugador
 
 - **Menu entra completo.** `UI/Panel/VBox` separation 6 -> 4; Title 38 -> 32 px, Subtitle 13 -> 12 px, `Status` min-height 46 -> 42; el texto pro/con de Nova Lynx se acorta a una linea. Antes el panel pedia 704 px en 680 utiles y arrancaba en y = -4 (titulo cortado); ahora ningun control sale del viewport 1280x720.
