@@ -1,6 +1,5 @@
 extends SceneTree
-## R31: el giro visible es mucho mas rapido al principio y cae mucho mas
-## conforme se agota. Mide el Hz real que aplica el trompo en varios puntos
+## R31/R32: curva del giro visible y estela discreta (sin halo de borron). Mide el Hz real que aplica el trompo en varios puntos
 ## de la reserva y comprueba que la estela y el halo acompanan.
 
 var main: Node
@@ -61,17 +60,15 @@ func _process(_d: float) -> bool:
 			b.desired_spin = signf(b.desired_spin) * b.spin_speed * 1.0
 			b._process(1.0 / 60.0)
 			var a_full: float = b._fx_trail_mats[0].albedo_color.a
-			var blur_on: bool = b._fx_blur != null and b._fx_blur.visible
-			chk(a_full > 0.85, "V31_TRAIL_BRIGHT %.2f" % a_full)
-			chk(blur_on, "V31_BLUR_ON")
+			chk(a_full > 0.35 and a_full < 0.70, "V31_TRAIL_DISCREET %.2f" % a_full)
 			b.desired_spin = signf(b.desired_spin) * b.spin_speed * 0.20
 			b._process(1.0 / 60.0)
-			chk(b._fx_blur.visible, "V31_BLUR_LATE")
 			b.desired_spin = signf(b.desired_spin) * b.spin_speed * 0.06
 			b._process(1.0 / 60.0)
 			var a_low: float = b._fx_trail_mats[0].albedo_color.a
-			chk(a_low < a_full * 0.75, "V31_TRAIL_FADES %.2f vs %.2f" % [a_low, a_full])
-			chk(not b._fx_blur.visible, "V31_BLUR_OFF")
+			chk(a_low < a_full * 0.30, "V31_TRAIL_FADES %.2f vs %.2f" % [a_low, a_full])
+			# R32: fuera el halo de borron; la blade se tiene que ver.
+			chk(b.get("_fx_blur") == null, "V31_NO_BLUR")
 			# Nada de esto pasa del limite de aliasing.
 			chk(b.visible_hz <= main.p1.visible_spin_hz + 0.01, "V31_UNDER_CAP %.1f" % b.visible_hz)
 			print("R31 TEST: ", "PASS" if ok else "FAIL")

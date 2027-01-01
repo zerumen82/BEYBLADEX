@@ -757,12 +757,12 @@ static func detail_textures() -> Dictionary:
 	var size := 128
 	var blotch := FastNoiseLite.new()
 	blotch.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	blotch.frequency = 0.045
+	blotch.frequency = 0.075
 	blotch.fractal_octaves = 4
 	var broad := blotch.get_image(size, size)
 	var grain := FastNoiseLite.new()
 	grain.noise_type = FastNoiseLite.TYPE_SIMPLEX
-	grain.frequency = 0.42
+	grain.frequency = 0.62
 	grain.fractal_octaves = 2
 	var fine := grain.get_image(size, size)
 	var albedo := Image.create(size, size, false, Image.FORMAT_RGB8)
@@ -773,13 +773,15 @@ static func detail_textures() -> Dictionary:
 		for x in size:
 			var b: float = broad.get_pixel(x, y).r
 			var g: float = fine.get_pixel(x, y).r
-			var lum := clampf(0.95 + (b - 0.5) * 0.09 + (g - 0.5) * 0.06, 0.84, 1.0)
+			# R32: contraste bajo. El grano fuerte se leia como hormigon
+			# aspero; el plastico inyectado solo tiene una variacion minima.
+			var lum := clampf(0.975 + (b - 0.5) * 0.035 + (g - 0.5) * 0.025, 0.93, 1.0)
 			albedo.set_pixel(x, y, Color(lum, lum, lum))
 			height[y * size + x] = b * 0.65 + g * 0.35
-			var rv := clampf(0.55 + (g - 0.5) * 0.40, 0.0, 1.0)
+			var rv := clampf(0.62 + (g - 0.5) * 0.14, 0.0, 1.0)
 			rough.set_pixel(x, y, Color(rv, rv, rv))
 	var normal := Image.create(size, size, false, Image.FORMAT_RGB8)
-	var strength := 1.5
+	var strength := 0.55
 	for y in size:
 		for x in size:
 			var hl := height[y * size + ((x - 1 + size) % size)]
@@ -818,34 +820,43 @@ func _tinted(c: Color, k: float = 1.06) -> Color:
 func _mat_dark() -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = _tinted(_palette()["base"])
-	m.roughness = 0.85
-	_apply_detail(m, 0.20, 0.18, false)
+	m.roughness = 0.72
+	m.clearcoat_enabled = true
+	m.clearcoat = 0.30
+	m.clearcoat_roughness = 0.28
+	_apply_detail(m, 0.30, 0.08, false)
 	return m
 
 func _mat_floor() -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = _tinted(_palette()["floor"])
 	# Evita el reflejo especular blanco que aparecía al mirar desde el lado de P1.
-	m.roughness = 0.60
-	m.metallic = 0.02
-	m.metallic_specular = 0.25
-	_apply_detail(m, 0.26, 0.34, true)
+	# R32: plastico liso con barniz, como el estadio real. Antes el grano
+	# (uv 0,26 / normal 0,34) se leia como una losa de hormigon.
+	m.roughness = 0.74
+	m.metallic = 0.0
+	m.metallic_specular = 0.10
+	m.clearcoat_enabled = false
+	_apply_detail(m, 0.40, 0.10, true)
 	return m
 
 func _mat_wall() -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = _tinted(_palette()["wall"])
 	m.roughness = 0.55
-	m.metallic = 0.05
-	m.metallic_specular = 0.4
-	_apply_detail(m, 0.32, 0.28, true)
+	m.metallic = 0.0
+	m.metallic_specular = 0.24
+	m.clearcoat_enabled = true
+	m.clearcoat = 0.20
+	m.clearcoat_roughness = 0.40
+	_apply_detail(m, 0.42, 0.09, true)
 	return m
 
 func _mat_outer() -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = _tinted(_palette()["outer"])
-	m.roughness = 0.80
-	_apply_detail(m, 0.16, 0.20, true)
+	m.roughness = 0.70
+	_apply_detail(m, 0.26, 0.07, true)
 	return m
 
 func _mat_gold() -> StandardMaterial3D:

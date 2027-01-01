@@ -1,5 +1,9 @@
 ## 2027-01-01 - R24: miniaturas de estadio en el menu principal
 
+## 2027-01-02 - R32: sin halos (se ven las blades) y estadio de plastico liso
+
+- Estela 6 segmentos suaves, sin SpinBlur, aura mas tenue; grano del estadio fino (0,975) y suelo mate 0,74. Suite 52/52.
+
 ## 2027-01-02 - R31b: giro rapido casi toda la ronda (28 -> 11,6 Hz, sin arrastrarse)
 
 - Curva 0,30+0,70*pow(ratio,0,6); halo y estela aguantan hasta el final. Suite 52/52.

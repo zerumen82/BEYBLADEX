@@ -51,9 +51,10 @@ func _process(_delta: float) -> bool:
 						var mi := c as MeshInstance3D
 						if mi != null:
 							alphas.append((mi.material_override as StandardMaterial3D).albedo_color.a)
-				chk(alphas.size() >= 9, "V3_SEGMENTS n=%d" % alphas.size())
+				chk(alphas.size() >= 6, "V3_SEGMENTS n=%d" % alphas.size())
 				if alphas.size() >= 4:
-					chk(alphas[0] >= 0.99 and alphas[1] >= 0.70 and alphas[2] >= 0.50, "V3_BRIGHT alphas=%s" % str(alphas.slice(0, 4)))
+					# R32: estela discreta, no debe tapar la blade.
+					chk(alphas[0] <= 0.70 and alphas[0] > alphas[1] and alphas[1] > alphas[2], "V3_DISCREET alphas=%s" % str(alphas.slice(0, 4)))
 				# --- J2: banda dorada en la barra ---
 				var bar := main.get_node_or_null("UI/HUD/ChargeBar")
 				var zone := bar.get_node_or_null("PerfectZone") if bar != null else null

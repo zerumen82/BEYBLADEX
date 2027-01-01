@@ -6,6 +6,14 @@ Fecha: 2026-12-31
 
 
 
+
+## 2027-01-02 · R32 · fuera halos (se ven las blades) y estadio de plastico, no de hormigon
+
+- **Halos fuera.** Playtest: tantos brillos tapaban los trompos. Se elimina el `SpinBlur` de R31 y la estela baja de 10 segmentos muy brillantes a **6 cortos y suaves** (alfa 0,50 -> 0,04, grosor 0,12 del radio, emisión 2,0 -> 0,22). El aura del jugador tambien se suaviza (esfera 0,055 -> 0,028, aro 0,34 -> 0,16, emisión 1,4 -> 0,8). La blade se lee siempre.
+- **Estadio realista (plastico inyectado).** El grano procedural era demasiado fuerte y se leia como hormigon aspero: albedo 0,95±0,08 -> **0,975±0,02**, rugosidad 0,55±0,20 -> **0,62±0,07**, fuerza de normal 1,5 -> **0,55**, escalas triplanar mas finas (0,40 / 0,10). El suelo del cuenco pasa a plastico liso mate (roughness 0,74, specular 0,10, sin clearcoat: con clearcoat el centro se quemaba en blanco bajo el foco). Pared y cuerpo del estadio tambien mas mates.
+- Capturas revisadas: cuenco gris oscuro uniforme, sin moteado, y las dos blades visibles con su estela fina.
+- `r29_test` (V3_DISCREET) y `spin_visual_test` (>= 6 segmentos) actualizados; `r31_spin_visual_test` comprueba que ya no hay halo. Suite **52/52**.
+
 ## 2027-01-02 · R31b · el giro se mantiene rapido y solo baja al final, sin arrastrarse
 
 - Playtest: con la curva `pow(ratio,1.85)` el trompo al 20 % de reserva iba a 1,4 Hz y parecia parado. Nueva curva `0,30 + 0,70 * pow(ratio, 0,6)` (suelo visible 0,30): **100 % = 28,0 Hz · 70 % = 24,2 · 40 % = 19,7 · 20 % = 15,9 · 5 % = 11,6**. Se sigue notando el cansancio (28 -> 16 Hz) pero nunca se queda quieto mientras le quede giro.

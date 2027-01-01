@@ -28,8 +28,6 @@ var visible_hz := 0.0
 var _fx_trail_mats: Array[StandardMaterial3D] = []
 var _fx_trail_base: Array[float] = []
 var _fx_trail_glow: Array[float] = []
-var _fx_blur: MeshInstance3D
-var _fx_blur_mat: StandardMaterial3D
 ## Suelo visible del giro: con el giro casi agotado la estela no se apaga del todo.
 @export_range(0.0, 1.0) var spin_visual_floor := 0.30
 ## Precesion fisica de la punta (empuje tangencial). No cambiar para acelerar
@@ -285,11 +283,6 @@ func _set_fx_strength(k: float) -> void:
 		if m != null:
 			m.albedo_color = Color(m.albedo_color.r, m.albedo_color.g, m.albedo_color.b, clampf(_fx_trail_base[i] * (0.16 + 0.95 * kc), 0.0, 1.0))
 			m.emission_energy_multiplier = _fx_trail_glow[i] * (0.35 + 0.85 * kc)
-	if _fx_blur != null:
-		_fx_blur.visible = kc > 0.20
-		_fx_blur.scale = Vector3(1.0, 1.0, 1.0) * (0.82 + 0.36 * kc)
-	if _fx_blur_mat != null:
-		_fx_blur_mat.albedo_color = Color(_fx_blur_mat.albedo_color.r, _fx_blur_mat.albedo_color.g, _fx_blur_mat.albedo_color.b, clampf(0.34 * kc, 0.0, 0.40))
 
 
 func _build_spin_ring() -> void:
@@ -304,17 +297,16 @@ func _build_spin_ring() -> void:
 	# R29 (V3): cola mas opaca y ancha. Con las alfas antiguas la estela se
 	# leia como un roce y no como un giro; ahora el arco barre casi media
 	# vuelta y se distingue la direccion del trompo de un vistazo.
+	# R32: estela discreta. La version R29/R31 barria media vuelta con 10
+	# segmentos muy brillantes y tapaba la blade: no se veia el trompo.
+	# Ahora son 6 segmentos cortos y suaves; la blade se lee siempre.
 	var trail := [
-		{"a": 0.0, "len": 1.00, "alpha": 1.0, "glow": 5.0},
-		{"a": -0.24, "len": 0.66, "alpha": 0.78, "glow": 3.0},
-		{"a": -0.50, "len": 0.45, "alpha": 0.56, "glow": 2.0},
-		{"a": -0.78, "len": 0.30, "alpha": 0.40, "glow": 1.4},
-		{"a": -1.06, "len": 0.22, "alpha": 0.28, "glow": 1.0},
-		{"a": -1.34, "len": 0.16, "alpha": 0.20, "glow": 0.7},
-		{"a": -1.62, "len": 0.11, "alpha": 0.13, "glow": 0.5},
-		{"a": -1.90, "len": 0.08, "alpha": 0.09, "glow": 0.4},
-		{"a": -2.16, "len": 0.05, "alpha": 0.06, "glow": 0.3},
-		{"a": -2.42, "len": 0.04, "alpha": 0.04, "glow": 0.22},
+		{"a": 0.0, "len": 0.62, "alpha": 0.50, "glow": 2.0},
+		{"a": -0.30, "len": 0.40, "alpha": 0.30, "glow": 1.2},
+		{"a": -0.64, "len": 0.26, "alpha": 0.18, "glow": 0.8},
+		{"a": -0.98, "len": 0.17, "alpha": 0.11, "glow": 0.5},
+		{"a": -1.32, "len": 0.11, "alpha": 0.07, "glow": 0.35},
+		{"a": -1.66, "len": 0.07, "alpha": 0.04, "glow": 0.22},
 	]
 	var rad := collision_radius * 2.1
 	for t in trail:
@@ -329,7 +321,7 @@ func _build_spin_ring() -> void:
 		var a := float(t["a"])
 		var seg := MeshInstance3D.new()
 		var box := BoxMesh.new()
-		box.size = Vector3(rad * float(t["len"]), 0.008, rad * 0.21)
+		box.size = Vector3(rad * float(t["len"]), 0.006, rad * 0.12)
 		seg.mesh = box
 		seg.position = Vector3(cos(a) * rad, 0.012, sin(a) * rad)
 		seg.rotation.y = -a + 0.35
@@ -339,30 +331,6 @@ func _build_spin_ring() -> void:
 		_fx_trail_mats.append(mat)
 		_fx_trail_base.append(float(t["alpha"]))
 		_fx_trail_glow.append(float(t["glow"]))
-	# R31: halo de borron. Un toro casi plano y translucido que aparece con el
-	# giro alto: es lo que da la sensacion de "mucho mas rapido" que el tope de
-	# 29 Hz permite ver a 60 fps (por encima se veria girar al reves).
-	_fx_blur = MeshInstance3D.new()
-	_fx_blur.name = "SpinBlur"
-	var torus := TorusMesh.new()
-	torus.inner_radius = rad * 0.42
-	torus.outer_radius = rad * 0.98
-	torus.rings = 20
-	torus.ring_segments = 6
-	_fx_blur.mesh = torus
-	_fx_blur_mat = StandardMaterial3D.new()
-	_fx_blur_mat.albedo_color = Color(col.r, col.g, col.b, 0.0)
-	_fx_blur_mat.emission_enabled = true
-	_fx_blur_mat.emission = Color(col.r, col.g, col.b)
-	_fx_blur_mat.emission_energy_multiplier = 0.6
-	_fx_blur_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_fx_blur_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_fx_blur_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_fx_blur.material_override = _fx_blur_mat
-	_fx_blur.position = Vector3(0.0, 0.02, 0.0)
-	_fx_blur.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_fx_blur.visible = false
-	_fx_ring.add_child(_fx_blur)
 	add_child(_fx_ring)
 
 ## Marcador de jugador: un aro fino y una etiqueta «P1»/«P2» siempre de pie
@@ -439,13 +407,13 @@ func _build_aura() -> void:
 	sphere.rings = 12
 	_aura_shell.mesh = sphere
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(_aura_color.r, _aura_color.g, _aura_color.b, 0.055)
+	mat.albedo_color = Color(_aura_color.r, _aura_color.g, _aura_color.b, 0.028)
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.emission_enabled = true
 	mat.emission = _aura_color
-	mat.emission_energy_multiplier = 0.55
+	mat.emission_energy_multiplier = 0.35
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_aura_shell.material_override = mat
 	_aura_shell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -460,13 +428,13 @@ func _build_aura() -> void:
 	_aura_ring.mesh = torus
 	_aura_ring.rotation.x = PI * 0.5
 	var ring_mat := StandardMaterial3D.new()
-	ring_mat.albedo_color = Color(_aura_color.r, _aura_color.g, _aura_color.b, 0.34)
+	ring_mat.albedo_color = Color(_aura_color.r, _aura_color.g, _aura_color.b, 0.16)
 	ring_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	ring_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	ring_mat.emission_enabled = true
 	ring_mat.emission = _aura_color
-	ring_mat.emission_energy_multiplier = 1.4
+	ring_mat.emission_energy_multiplier = 0.8
 	_aura_ring.material_override = ring_mat
 	_aura_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_aura.add_child(_aura_ring)
