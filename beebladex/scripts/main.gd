@@ -188,7 +188,16 @@ var models := [
 		"path": "res://assets/models/beyblade_metalfusion_flame_byxis.glb", "scale": 1.0,
 		"thumb": "res://ui/blades/flame_byxis.png",
 	},
-
+	# R36: blade REAL de Beyblade X, modelada en codigo y horneada a .scn.
+	{
+		"name": "Phoenix Wing 9-60 GF", "type": "ATAQUE", "atk": 84, "def": 28, "sta": 34,
+		"bit": "GF", "mass_g": 38.0, "recoil": 0.66, "ratchet": 9, "spin": 1,
+		"luck": 62, "trick": "Vuelo Fenix", "trick_kind": "smash", "trick_chance": 0.17,
+		"pro": "Tres alas de metal y Gear Flat: el golpe mas fuerte del juego.",
+		"con": "Trinquete 9 y poca defensa: un choque mal dado la rompe.",
+		"path": "res://assets/models/phoenix_wing.scn", "scale": 1.0,
+		"thumb": "res://ui/blades/phoenix_wing.png",
+	},
 ]
 var state: State = State.SELECT
 ## Per-player charge state: in 1P only P1 charges, in 2P both charge at once.

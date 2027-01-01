@@ -141,13 +141,14 @@ const BIT_CODES := {
 	"T": "TAPER", "TK": "TAPER",
 	"B": "NEEDLE", "N": "NEEDLE", "HN": "NEEDLE",
 	"GU": "GEAR", "A": "GEAR",
+	"GF": "FLAT",
 }
 ## Xtreme Line gear teeth per bit: bigger pinion = faster dash but a v² spin
 ## tax (16T Accel/Ignition, 12T Flat/Gear Unite, 10T Rush/Trans Kick).
 ## Taper and needle bits have no Xtreme gear.
 const BIT_GEAR_TEETH := {
 	"I": 16, "A": 16,
-	"F": 12, "LF": 12, "GU": 12,
+	"F": 12, "LF": 12, "GU": 12, "GF": 12,
 	"R": 10, "LR": 10, "TK": 10,
 }
 

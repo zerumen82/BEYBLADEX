@@ -9,6 +9,14 @@ Fecha: 2026-12-31
 
 
 
+
+## 2027-01-02 · R36 · blade 17: Phoenix Wing 9-60 GF (real, modelada y horneada a .scn)
+
+- **Phoenix Wing 9-60 GF** anadida al catalogo (17 blades): tipo ATAQUE, 84/28/34, bit **GF** (Gear Flat, 12 dientes de Xtreme Line), trinquete 9, 38 g, suerte 62, truco `smash` "Vuelo Fenix" (17 %). Es el golpe mas fuerte del juego y paga con defensa y trinquete alto.
+- **Modelo**: como no habia GLB libre y la busqueda web estaba agotada, se modelo en codigo con `tools/blade_builder.gd` (3 alas de metal, nucleo dorado y aro rojo) y se **horneo a `assets/models/phoenix_wing.scn`** con `tools/gen_phoenix_wing.gd`. El juego carga un recurso normal: sin `proc://`, sin mallas generadas en runtime.
+- `tools/gen_blade_thumbs.gd` sustituido por `tools/gen_blade_thumb_one.gd` (miniatura 256x256 con ambiente y luces mas fuertes; con la configuracion anterior salia casi transparente).
+- Bit **GF** dado de alta en `BIT_CODES` y `BIT_GEAR_TEETH`. `blade_catalog_test` pasa a >= 17 blades. Suite **52/52**.
+
 ## 2027-01-02 · R35 · salidas reales por estadio + Beystadium (Hasbro) y Wide Xtreme (BX-32)
 
 - **Salidas con las medidas de fabrica**: cada tema define `over_zone_cm`, `xtreme_zone_cm` y `over_angle`. El BX-10 oficial queda con Over de 12 cm en las esquinas (angulo 0,80 rad) y Xtreme de 19 cm al centro del mismo lado, como el estadio real.

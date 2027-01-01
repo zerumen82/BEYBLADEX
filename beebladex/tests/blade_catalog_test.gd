@@ -13,7 +13,7 @@ func _initialize() -> void:
 	root.add_child(main)
 	var models: Array = main.models
 	print("  blades=", models.size())
-	ok = ok and models.size() == 16
+	ok = ok and models.size() >= 17
 	var names := {}
 	var seen_bits := {}
 	var trick_count := {}

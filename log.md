@@ -1,5 +1,9 @@
 ## 2027-01-01 - R24: miniaturas de estadio en el menu principal
 
+## 2027-01-02 - R36: Phoenix Wing 9-60 GF (blade 17, modelada y horneada a .scn)
+
+- Bit GF, 17 blades, miniatura 256x256. Suite 52/52.
+
 ## 2027-01-02 - R35: salidas reales por estadio; Beystadium (Hasbro) y Wide Xtreme BX-32
 
 - over/xtreme zone cm por tema, cuarta salida en el Beystadium, two new themes (15 total). Suite 52/52.
