@@ -4,6 +4,13 @@ Fecha: 2026-12-31
 
 
 
+
+## 2027-01-02 · R31 · giro visible mucho mas rapido arriba y mucho mas lento abajo
+
+- La curva del giro visible pasa a ser potencial (`pow(ratio, 1.85)`, antes lineal con suelo 0,45). Medido en `beyblade.visible_hz`: **100 % = 28,0 Hz · 70 % = 14,5 · 40 % = 5,1 · 20 % = 1,4**. Antes, al 40 % todavia iba a ~17 Hz: parecia que no se cansaba nunca.
+- **Estela y halo siguen al giro** (`_set_fx_strength`): con giro alto la estela barre media vuelta a plena opacidad y aparece un **halo de borron** (`SpinBlur`, toro casi plano); con giro bajo la estela queda en un hilo y el halo desaparece. Es lo que se lee como "mucho mas rapido" sin pasar del tope de 29 Hz, que a 60 fps ya se veria girar al reves por aliasing.
+- Test nuevo `r31_spin_visual_test.gd` (curva en 4 puntos, opacidad de estela, halo encendido/apagado, tope). Suite **52/52**.
+
 ## 2027-01-02 · R30 · el marcador cuenta rondas ganadas (1 punto por ronda)
 
 - A peticion del playtest: cada ronda ganada suma **1** al marcador, gane quien gane y sea cual sea el final. Antes se usaban los puntos oficiales (Burst/Over = 2, Xtreme = 3) y una sola ronda ponia "2" en el marcador, lo que parecia que se habian jugado dos rondas.

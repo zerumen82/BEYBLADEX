@@ -23,6 +23,13 @@ signal boosted(bey: Node)
 ## Giro visible por debajo de 30 Hz: a 60 fps un valor mayor parece girar al
 ## revés por aliasing (34 Hz se ve como 26 Hz hacia atrás).
 @export var visible_spin_hz := 28.0
+## Ultimo giro visible aplicado (Hz). Solo lectura, para tests y diagnos.
+var visible_hz := 0.0
+var _fx_trail_mats: Array[StandardMaterial3D] = []
+var _fx_trail_base: Array[float] = []
+var _fx_trail_glow: Array[float] = []
+var _fx_blur: MeshInstance3D
+var _fx_blur_mat: StandardMaterial3D
 ## Suelo visible del giro: con el giro casi agotado la estela no se apaga del todo.
 @export_range(0.0, 1.0) var spin_visual_floor := 0.45
 ## Precesion fisica de la punta (empuje tangencial). No cambiar para acelerar
@@ -270,6 +277,21 @@ func _ready() -> void:
 
 ## Aro de chispas que gira con el trompo: da una pista clara de la velocidad
 ## de giro (los modelos son pequenos y la rotacion sola no se aprecia).
+## R31: fuerza del efecto de giro (0..1). Modula estela y halo.
+func _set_fx_strength(k: float) -> void:
+	var kc := clampf(k, 0.0, 1.0)
+	for i in _fx_trail_mats.size():
+		var m: StandardMaterial3D = _fx_trail_mats[i]
+		if m != null:
+			m.albedo_color = Color(m.albedo_color.r, m.albedo_color.g, m.albedo_color.b, clampf(_fx_trail_base[i] * (0.16 + 0.95 * kc), 0.0, 1.0))
+			m.emission_energy_multiplier = _fx_trail_glow[i] * (0.35 + 0.85 * kc)
+	if _fx_blur != null:
+		_fx_blur.visible = kc > 0.20
+		_fx_blur.scale = Vector3(1.0, 1.0, 1.0) * (0.82 + 0.36 * kc)
+	if _fx_blur_mat != null:
+		_fx_blur_mat.albedo_color = Color(_fx_blur_mat.albedo_color.r, _fx_blur_mat.albedo_color.g, _fx_blur_mat.albedo_color.b, clampf(0.34 * kc, 0.0, 0.40))
+
+
 func _build_spin_ring() -> void:
 	if _fx_ring != null:
 		return
@@ -314,6 +336,33 @@ func _build_spin_ring() -> void:
 		seg.material_override = mat
 		seg.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_fx_ring.add_child(seg)
+		_fx_trail_mats.append(mat)
+		_fx_trail_base.append(float(t["alpha"]))
+		_fx_trail_glow.append(float(t["glow"]))
+	# R31: halo de borron. Un toro casi plano y translucido que aparece con el
+	# giro alto: es lo que da la sensacion de "mucho mas rapido" que el tope de
+	# 29 Hz permite ver a 60 fps (por encima se veria girar al reves).
+	_fx_blur = MeshInstance3D.new()
+	_fx_blur.name = "SpinBlur"
+	var torus := TorusMesh.new()
+	torus.inner_radius = rad * 0.42
+	torus.outer_radius = rad * 0.98
+	torus.rings = 20
+	torus.ring_segments = 6
+	_fx_blur.mesh = torus
+	_fx_blur_mat = StandardMaterial3D.new()
+	_fx_blur_mat.albedo_color = Color(col.r, col.g, col.b, 0.0)
+	_fx_blur_mat.emission_enabled = true
+	_fx_blur_mat.emission = Color(col.r, col.g, col.b)
+	_fx_blur_mat.emission_energy_multiplier = 0.6
+	_fx_blur_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_fx_blur_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_fx_blur_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_fx_blur.material_override = _fx_blur_mat
+	_fx_blur.position = Vector3(0.0, 0.02, 0.0)
+	_fx_blur.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_fx_blur.visible = false
+	_fx_ring.add_child(_fx_blur)
 	add_child(_fx_ring)
 
 ## Marcador de jugador: un aro fino y una etiqueta «P1»/«P2» siempre de pie
@@ -693,9 +742,12 @@ func _process(delta: float) -> void:
 	# El giro visible se mantiene rapido casi toda la ronda (antes caia con
 	# sqrt(ratio) y en la segunda mitad parecia que el trompo se dormia).
 	var ratio_c := clampf(ratio, 0.0, 1.0)
-	# Realistic spin-down: full speed at 100% and a visible slowdown as the
-	# reservoir empties, but never a full stop while there is still spin.
-	var visual := spin_visual_floor + (1.0 - spin_visual_floor) * ratio_c
+	# R31: el giro visible es mucho mas rapido arriba y cae mucho mas abajo.
+	# Curva potencial (antes lineal con suelo 0,45): al 100 % el trompo va a
+	# tope de lo que se puede ver a 60 fps, al 70 % ya ha perdido casi la
+	# mitad y al 30 % se le ve morir. El suelo solo actua en el ultimo tramo.
+	var visual := pow(ratio_c, 1.85)
+	visual = maxf(visual, spin_visual_floor * pow(ratio_c, 3.0))
 	if ratio_c < 0.035:
 		visual = 0.0
 	# R21: más vueltas sobre sí mismas. Durante el X-Dash (y el X-Impulso) el
@@ -709,6 +761,7 @@ func _process(delta: float) -> void:
 	var spin_kick: float = 1.0 + 0.36 * dash_k + 0.28 * boost_k
 	# Mantener incluso el impulso por debajo del límite de 30 Hz a 60 fps.
 	var hz := minf(visible_spin_hz * visual * spin_kick, GameConfig.VISUAL_SPIN_MAX_HZ)
+	visible_hz = hz
 	# Incluso si baja la tasa de fotogramas, la fase avanza menos de media vuelta.
 	var cycles := minf(delta * hz, GameConfig.VISUAL_SPIN_MAX_HZ / 60.0)
 	_spin_phase = wrapf(_spin_phase + signf(last_spin_signed) * TAU * cycles, -PI, PI)
@@ -716,6 +769,10 @@ func _process(delta: float) -> void:
 	if _fx_ring != null:
 		_fx_ring.rotation.y = -_spin_phase
 		_fx_ring.visible = ratio > 0.01
+		# R31: la estela y el halo acompasan el giro. Arriba barre media vuelta
+		# y se ve un borron de disco; abajo queda un hilo fino.
+		var fx_k := clampf(pow(ratio_c, 1.35), 0.0, 1.0)
+		_set_fx_strength(fx_k)
 	_update_player_marker()
 	_update_aura()
 	var tilt := deg_to_rad(wobble_degrees) * (1.0 - 0.88 * ratio) * smoothstep(0.0, 0.06, ratio) * (1.0 + 0.4 * dash_k)

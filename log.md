@@ -1,5 +1,9 @@
 ## 2027-01-01 - R24: miniaturas de estadio en el menu principal
 
+## 2027-01-02 - R31: giro visible mas rapido arriba y mucho mas lento abajo
+
+- Curva pow(ratio,1.85): 28 Hz al 100%, 14,5 al 70%, 5,1 al 40%, 1,4 al 20%. Estela y halo de borron modulados por el giro. Suite 52/52.
+
 ## 2027-01-02 - R30: marcador por rondas (1 punto por ronda ganada)
 
 - `_end_battle` fuerza points = 1 cuando hay ganador; el final se sigue anunciando en el texto. Partida a 4. Suite 51/51.
