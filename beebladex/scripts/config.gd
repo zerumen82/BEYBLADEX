@@ -17,3 +17,8 @@ const VISUAL_SPIN_MAX_HZ := 29.0
 const STADIUM_TRIM_WIDTH := 0.045
 const BATTLE_CAMERA_DISTANCE_FACTOR := 0.76
 const RIVAL_PULL_ACCEL := 4.0
+## R23: escala global del estadio (laterales y alturas) y por tanto del muro,
+## del carril y de las zonas. Antes la peonza medía 0,26 m en una zona de
+## 5,12 m (BEY/BATTLE = 0,051); con 0,84 y el colisionador a 0,21 el ratio
+## queda en ~0,079, más cerca del Beyblade X real (~0,12).
+const ARENA_SCALE := 0.84

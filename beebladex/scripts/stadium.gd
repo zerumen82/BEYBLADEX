@@ -147,8 +147,9 @@ func _ready() -> void:
 	add_to_group("stadium")
 	_apply_preset()
 	wall_radius = battle_radius + wall_thickness * 0.5
-	xtreme_half_angle = 0.5 * XTREEME_ZONE_LENGTH / wall_radius
-	over_half_angle = 0.5 * OVER_ZONE_LENGTH / wall_radius
+	var zone_k := GameConfig.ARENA_SCALE
+	xtreme_half_angle = 0.5 * XTREEME_ZONE_LENGTH * zone_k / wall_radius
+	over_half_angle = 0.5 * OVER_ZONE_LENGTH * zone_k / wall_radius
 	xtreme_gap = [-xtreme_half_angle, xtreme_half_angle]
 	over_right_gap = [OVER_CENTER_ANGLE - over_half_angle, OVER_CENTER_ANGLE + over_half_angle]
 	over_left_gap = [-OVER_CENTER_ANGLE - over_half_angle, -OVER_CENTER_ANGLE + over_half_angle]
@@ -170,18 +171,23 @@ func _ready() -> void:
 func _apply_preset() -> void:
 	var p := get_theme()
 	shape_kind = str(p.get("shape", "circle"))
-	battle_half_x = float(p.get("battle_x", 2.56))
-	battle_half_z = float(p.get("battle_z", 2.56))
+	# R23: todas las cotas del estadio pasan por GameConfig.ARENA_SCALE para
+	# que la peonza llene más cuenco sin tocar la forma de cada pista.
+	var k := GameConfig.ARENA_SCALE
+	battle_half_x = float(p.get("battle_x", 2.56)) * k
+	battle_half_z = float(p.get("battle_z", 2.56)) * k
 	shape_power = float(p.get("shape_power", 2.0))
 	is_official = bool(p.get("official", false))
 	is_hyperion = bool(p.get("hyperion", false))
-	outer_x = float(p.get("outer_x", 3.08))
-	outer_z = float(p.get("outer_z", 3.01))
-	wall_height = float(p.get("wall_height", 0.40))
-	wall_thickness = float(p.get("wall_thickness", 0.19))
-	bowl_depth = float(p.get("bowl_depth", 0.06))
-	rim_edge_height = float(p.get("rim_edge_height", 0.51))
-	lane_inner_radius = float(p.get("lane_inner_radius", 1.60))
+	outer_x = float(p.get("outer_x", 3.08)) * k
+	outer_z = float(p.get("outer_z", 3.01)) * k
+	wall_height = float(p.get("wall_height", 0.40)) * k
+	wall_thickness = float(p.get("wall_thickness", 0.19)) * k
+	bowl_depth = float(p.get("bowl_depth", 0.06)) * k
+	rim_edge_height = float(p.get("rim_edge_height", 0.51)) * k
+	lane_inner_radius = float(p.get("lane_inner_radius", 1.60)) * k
+	ring_height = 0.16 * k
+	bowl_edge_radius = 3.35 * k
 	asymmetry = float(p.get("asymmetry", 0.06))
 	# Radio de referencia del cuenco (2.56 en el estadio oficial).
 	battle_radius = 0.5 * (battle_half_x + battle_half_z)
@@ -232,7 +238,8 @@ func _tangent_yaw(theta: float) -> float:
 
 ## Zona de salida del jugador: el borde del cuenco menos el radio del bey.
 func launch_spawn_z() -> float:
-	return maxf(0.8, boundary_radius(PI * 0.5) - 0.26)
+	# R23: margen = diámetro de la peonza nueva (0,34) más holgura.
+	return maxf(0.8, boundary_radius(PI * 0.5) - 0.36)
 
 ## Radio de huella exterior para encuadrar la cámara por estadio.
 func footprint_radius() -> float:
@@ -616,9 +623,9 @@ func _build_pocket_markers() -> void:
 	var markers := Node3D.new()
 	markers.name = "ZoneMarkers"
 	add_child(markers)
-	_zone_marker(markers, 0.25, XTREEME_ZONE_LENGTH, _mat_xtreme(), 0.0, "XTREEME")
-	_zone_marker(markers, 0.20, OVER_ZONE_LENGTH, _mat_over(), OVER_CENTER_ANGLE, "OVER")
-	_zone_marker(markers, 0.20, OVER_ZONE_LENGTH, _mat_over(), -OVER_CENTER_ANGLE, "OVER")
+	_zone_marker(markers, 0.25, XTREEME_ZONE_LENGTH * GameConfig.ARENA_SCALE, _mat_xtreme(), 0.0, "XTREEME")
+	_zone_marker(markers, 0.20, OVER_ZONE_LENGTH * GameConfig.ARENA_SCALE, _mat_over(), OVER_CENTER_ANGLE, "OVER")
+	_zone_marker(markers, 0.20, OVER_ZONE_LENGTH * GameConfig.ARENA_SCALE, _mat_over(), -OVER_CENTER_ANGLE, "OVER")
 
 func _zone_marker(parent: Node, radial_size: float, tangential_size: float, mat: Material, angle: float, finish: String) -> void:
 	var center_radius := wall_center_radius(angle) + 0.12

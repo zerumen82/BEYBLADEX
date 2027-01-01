@@ -7,7 +7,7 @@ friction = 0.05
 bounce = 0.5
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_col"]
-radius = 0.16
+radius = 0.21
 
 [node name="Beyblade" type="RigidBody3D"]
 mass = 0.045
@@ -21,7 +21,7 @@ angular_damp = 0.002
 script = ExtResource("1_bey")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-position = Vector3(0, 0.16, 0)
+position = Vector3(0, 0.21, 0)
 shape = SubResource("SphereShape3D_col")
 
 [node name="Model" type="Node3D" parent="."]

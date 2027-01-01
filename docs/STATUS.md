@@ -2,6 +2,14 @@
 
 Fecha: 2026-12-31
 
+## 2027-01-01 · R23 · proporcion de la peonza y del estadio
+
+- **Medida de partida:** peonza 0,26 m en una zona de 5,12 m (BEY/BATTLE = 0,051); en Beyblade X real es ~0,12.
+- **Cambios:** `GameConfig.ARENA_SCALE = 0.84` reduce todas las cotas del estadio (laterales, muros, cuenco, carril, anillo y largo de zonas) en `stadium.gd::_apply_preset`; colisionador de la peonza 0,16 -> **0,21** de radio (0,42 de diametro) en `scenes/beyblade.tscn`; posiciones de lanzador y spawn reescaladas en `main.gd` (`LAUNCHER_X` 2,18, `LAUNCHER_OUT_Z` 2,76, `SPAWN_X` 1,93, `LAUNCHER_Y` 0,52); `launch_spawn_z` deja 0,36 de margen (antes 0,26).
+- **Bug encontrado al escalar:** el `CollisionShape3D` del bey tenia `position = (0, 0.16, 0)` fijo; con la esfera de 0,21 quedaba enterrada 5 cm y el bey perdía la orbita (el test `movement_spin` lo delato: 1,17 m de avance tangencial en 6 s). Arreglado con `_sync_collider_height()` en `beyblade.gd`, que sube la esfera al radio real. Medido despues: 16,9 m de orbita tangencial.
+- **Medida nueva:** BEY/BATTLE **0,098**, WALL/BEY 0,84 (antes 1,31), BEY/BASE 0,081. `proportions_test.gd` actualiza sus objetivos a los valores medidos; `stadium_shapes_test.gd` y `stadium_hyperion_test.gd` comparan contra las cotas escaladas.
+- **Verificacion:** suite **46/46**; capturas de menu, listo y combate revisadas (peonza llena mas cuenco, lanzadores siguen fuera del muro).
+
 ## 2027-01-01 · R22b · cierre de ronda sin corrutina (bug: «si estalla se queda colgado»)
 
 - **Sintoma reportado:** al terminar un combate por BURST la pantalla de resultado se quedaba fija. La espera de 2,5 s vivia en un `await get_tree().create_timer(...)` dentro de `_end_battle`; si la condicion de reanudacion (`my_result == _result_id and state == RESULT and not match_over`) no se cumplia, el `_reset_battle()` no se ejecutaba nunca y la ronda se quedaba colgada.

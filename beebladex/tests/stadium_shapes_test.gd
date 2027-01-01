@@ -32,8 +32,8 @@ func _process(_delta: float) -> bool:
 	ok = ok and t.has("grip") and t.has("wear") and t.has("dash") and t.has("bounce")
 	ok = ok and inst.shape_kind == str(t["shape"])
 	ok = ok and str(inst.get_theme()["name"]) == tag
-	ok = ok and absf(float(inst.boundary_radius(0.0)) - float(t["battle_x"])) < 0.02
-	ok = ok and absf(float(inst.boundary_radius(PI * 0.5)) - float(t["battle_z"])) < 0.02
+	ok = ok and absf(float(inst.boundary_radius(0.0)) - float(t["battle_x"]) * GameConfig.ARENA_SCALE) < 0.02
+	ok = ok and absf(float(inst.boundary_radius(PI * 0.5)) - float(t["battle_z"]) * GameConfig.ARENA_SCALE) < 0.02
 	for k in 16:
 		var a := float(k) / 16.0 * TAU
 		var br: float = float(inst.boundary_radius(a))
@@ -44,7 +44,7 @@ func _process(_delta: float) -> bool:
 			var h: float = inst.floor_height(br * n / 32.0, cos(a), sin(a))
 			ok = ok and h > previous
 			previous = h
-	var fp := sqrt(float(t["outer_x"]) * float(t["outer_x"]) + float(t["outer_z"]) * float(t["outer_z"]))
+	var fp := sqrt(float(t["outer_x"]) * float(t["outer_x"]) + float(t["outer_z"]) * float(t["outer_z"])) * GameConfig.ARENA_SCALE
 	ok = ok and absf(float(inst.footprint_radius()) - fp) < 0.001
 	var sz: float = float(inst.launch_spawn_z())
 	ok = ok and sz >= 0.8 and sz < inst.boundary_radius(PI * 0.5)

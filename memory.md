@@ -1,5 +1,12 @@
 # BEYBLADEX - Bitácora (memory)
 
+## 2027-01-01 - R23 (proporciones: peonza 0,42 m en zona de 4,30 m)
+
+- `GameConfig.ARENA_SCALE = 0.84` se aplica en `stadium.gd::_apply_preset` a battle/outer/anillos/cuenco/carril y en `_ready` a los largos de zona; `ring_height` y `bowl_edge_radius` se fijan escalados ahi mismo.
+- `beyblade.tscn`: esfera 0,21. **OJO:** el `CollisionShape3D` tiene `position.y` = radio; si cambia el radio hay que moverlo (`_sync_collider_height()` lo hace en `_ready`) o el bey se entierra 5 cm y pierde la orbita (movement_spin lo caza).
+- `main.gd`: LAUNCHER_X 2,18, LAUNCHER_OUT_Z 2,76, SPAWN_X 1,93, LAUNCHER_Y 0,52, lift 0,46; `_place_launchers` usa 0,88.
+- Medido: BEY/BATTLE 0,098, WALL/BEY 0,84, BEY/BASE 0,081; los tests de estadios comparan con `* GameConfig.ARENA_SCALE`. Suite **46/46**.
+
 ## 2027-01-01 - R22b (cierre de ronda): fuera corrutinas del resultado
 
 - El `await create_timer` de `_end_battle` podia dejar la ronda en RESULT para siempre si su guarda fallaba. Ahora es un contador en `_process`: `_result_wait` (<0 = sin espera), `_result_pending_sudden` y un vigilante que rearma 2,5 s si encuentra RESULT sin espera.

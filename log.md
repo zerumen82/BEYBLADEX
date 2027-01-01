@@ -1,3 +1,11 @@
+## 2027-01-01 - R23: la peonza se hace grande y el estadio se estrecha
+
+- `GameConfig.ARENA_SCALE = 0.84` en `stadium.gd::_apply_preset` (lados, muro, cuenco, carril y zonas) y colisionador 0,16 -> 0,21 en `beyblade.tscn`; `main.gd` reescala lanzadores y spawn; `launch_spawn_z` con 0,36 de margen.
+- **Gotcha:** al subir el radio, la esfera del `CollisionShape3D` (position.y fija 0,16) se enterraba y el trompo dejaba de orbitar; se corrige con `_sync_collider_height()`.
+- BEY/BATTLE 0,051 -> **0,098**; WALL/BEY 1,31 -> 0,84; objetivos de `proportions_test.gd` actualizados a lo medido; tests de estadios comparan con las cotas escaladas.
+- Suite **46/46**.
+
+
 ## 2027-01-01 - R22b: el resultado ya no depende de una corrutina
 
 - **Bug del usuario:** «cuando termina algun combate a veces si estalla se queda colgado».

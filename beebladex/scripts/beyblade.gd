@@ -227,6 +227,15 @@ var _aura_color: Color = Color(0.20, 0.85, 1.0)
 var _player_marker: Node3D = null
 @onready var collider: CollisionShape3D = $CollisionShape3D
 @onready var collision_radius: float = (collider.shape as SphereShape3D).radius
+# R23: el colisionador es una esfera apoyada en el suelo; si el radio crece, la
+# esfera tiene que subir con el para que el origen siga en el punto de apoyo
+# (con el desfase fijo de 0,16 el bey quedaba enterrado 5 cm y perdia la orbita).
+@onready var _col_y_fix: float = _sync_collider_height()
+
+func _sync_collider_height() -> float:
+	if collider != null and absf(collider.position.y - collision_radius) > 0.0001:
+		collider.position.y = collision_radius
+	return collision_radius
 @onready var _model_root: Node3D = $Model
 
 func _ready() -> void:

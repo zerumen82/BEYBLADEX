@@ -29,9 +29,9 @@ func _process(_delta: float) -> bool:
 		chk(StadiumDefs.THEMES.size() == 8, "H_COUNT")
 		chk(inst.shape_kind == str(t["shape"]), "H_SHAPE")
 		chk(inst.is_hyperion, "H_FLAG")
-		chk(absf(float(inst.boundary_radius(0.0)) - float(t["battle_x"])) < 0.02, "H_X")
-		chk(absf(float(inst.boundary_radius(PI * 0.5)) - float(t["battle_z"])) < 0.02, "H_Z")
-		var fp := sqrt(float(t["outer_x"]) * float(t["outer_x"]) + float(t["outer_z"]) * float(t["outer_z"]))
+		chk(absf(float(inst.boundary_radius(0.0)) - float(t["battle_x"]) * GameConfig.ARENA_SCALE) < 0.02, "H_X")
+		chk(absf(float(inst.boundary_radius(PI * 0.5)) - float(t["battle_z"]) * GameConfig.ARENA_SCALE) < 0.02, "H_Z")
+		var fp := sqrt(float(t["outer_x"]) * float(t["outer_x"]) + float(t["outer_z"]) * float(t["outer_z"])) * GameConfig.ARENA_SCALE
 		chk(absf(float(inst.footprint_radius()) - fp) < 0.001, "H_FOOTPRINT")
 		chk(inst.launch_spawn_z() < inst.boundary_radius(PI * 0.5), "H_SPAWN")
 		chk(inst.get_node_or_null("HyperionBase") != null, "H_BASE")

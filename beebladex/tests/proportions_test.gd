@@ -37,17 +37,21 @@ func _process(_delta: float) -> bool:
 	var battle_d: float = stad.battle_radius * 2.0
 	var bey_d: float = maxf(c1.size.x, c1.size.z)
 	var ratio: float = bey_d / battle_d
-	print("BEY/BATTLE=%.3f (target ~0.063)" % ratio)
+	# R23: la peonza crece a 0,42 m de diametro y el estadio baja un 16 %
+	# (GameConfig.ARENA_SCALE), asi que el ratio sube de 0,051 a ~0,098.
+	print("BEY/BATTLE=%.3f (target ~0.098)" % ratio)
 	var wall_ratio: float = stad.wall_height / bey_d
 	var base_ratio: float = bey_d / (maxf(stad.outer_x, stad.outer_z) * 2.0)
 	print("WALL/BEY=%.3f BEY/BASE=%.3f (wall %.2fx%.2f, base %.2fx%.2f, zone %.2f, bey %.2f)" % [
 		wall_ratio, base_ratio, stad.wall_height, stad.wall_thickness,
 		stad.outer_x, stad.outer_z, battle_d, bey_d
 	])
-	var ok: bool = separation > 120.0 and absf(ratio - 0.0625) < 0.01
-	# R7: el bisel real del estadio es ~1,5 veces el diametro del bey (antes el
-	# anillo blanco de 0,56 hacia 2,15 y parecia un neumatico, no un bordillo).
-	ok = ok and absf(wall_ratio - 1.31) < 0.20 and absf(base_ratio - 0.052) < 0.01
+	# R23: antes 0,0625 con un colisionador de 0,32; ahora la peonza mide 0,42
+	# en una zona de 4,30 (muy cerca del 0,12 de Beyblade X real).
+	var ok: bool = separation > 120.0 and absf(ratio - 0.098) < 0.012
+	# R7: el muro debe medir como la peonza mas o menos (0,9 en Beyblade X).
+	# R23: con la peonza nueva queda en 0,84 (antes 1,31 con la peonza de 0,26).
+	ok = ok and absf(wall_ratio - 0.84) < 0.18 and absf(base_ratio - 0.081) < 0.015
 	var vp_size: Vector2i = root.get_visible_rect().size
 	print("VIEW=%dx%d" % [vp_size.x, vp_size.y])
 	var corners := [

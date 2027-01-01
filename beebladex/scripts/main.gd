@@ -272,11 +272,11 @@ var p2_launcher: Node3D = null
 var p1_launcher_fx: Node3D = null
 var p2_launcher_fx: Node3D = null
 
-const LAUNCHER_X := 2.6
-const LAUNCHER_OUT_Z := 3.28
-const SPAWN_X := 2.3
-const LAUNCHER_Y := 0.62
-const SPAWN_Y := 0.23
+const LAUNCHER_X := 2.18
+const LAUNCHER_OUT_Z := 2.76
+const SPAWN_X := 1.93
+const LAUNCHER_Y := 0.52
+const SPAWN_Y := 0.19
 ## Beyblade X rule: the bey is released at most 20 cm above the stadium
 ## (1 unit = 10 cm, so 2.0 units).
 const LAUNCH_HEIGHT := 2.0
@@ -2948,8 +2948,8 @@ func _place_launchers() -> void:
 		var side_sign := -1.0 if left else 1.0
 		# El lanzador se sostiene FUERA del estadio y desplazado a un lateral,
 		# apuntando a la zona de lanzamiento y elevado según la altura elegida.
-		var lift := clampf(float(launch_height_cm) / 100.0 * 0.55, 0.0, 0.22)
-		var root_pos := Vector3(-side_sign * 1.05, LAUNCHER_Y + lift, side_sign * LAUNCHER_OUT_Z)
+		var lift := clampf(float(launch_height_cm) / 100.0 * 0.46, 0.0, 0.18)
+		var root_pos := Vector3(-side_sign * 0.88, LAUNCHER_Y + lift, side_sign * LAUNCHER_OUT_Z)
 		var spawn := _spawn_for(player)
 		var to_target := Vector3(spawn.x - root_pos.x, 0.0, spawn.z - root_pos.z)
 		var aim := p1_aim_deg if player == 1 else p2_aim_deg
