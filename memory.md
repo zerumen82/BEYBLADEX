@@ -1,5 +1,12 @@
 # BEYBLADEX - Bitácora (memory)
 
+## 2027-01-01 - R27 (chiptune 8-bit: victoria, derrota y fanfarria)
+
+- `tools/gen_chiptune.py` (numpy): pulso con duty, vibrato, triangulo y ruido filtrado. Escribe en `beebladex/audio/`.
+- `fanfare` solo cuando P1 decide la partida; derrota se mantiene si decide P2.
+- **OJO:** al anadir un WAV nuevo, Godot lo importa con `compress/mode=2` y `stream.data` vuelve vacio; poner `compress/mode=0` y reimportar.
+- `_flat_ratio` en `audio_test.gd` mide la firma de pulso (0,80-0,97 vs 0,10 seno). Suite **46/46**.
+
 ## 2027-01-01 - R23 (proporciones: peonza 0,42 m en zona de 4,30 m)
 
 - `GameConfig.ARENA_SCALE = 0.84` se aplica en `stadium.gd::_apply_preset` a battle/outer/anillos/cuenco/carril y en `_ready` a los largos de zona; `ring_height` y `bowl_edge_radius` se fijan escalados ahi mismo.

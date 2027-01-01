@@ -58,6 +58,33 @@ func _peak_time(cue: String) -> float:
 			best = i
 	return float(best) / float(st.mix_rate)
 
+## Fraccion de muestras consecutivas casi iguales: una onda de pulso pasa el
+## 55-95 % del tiempo plana entre flancos, un seno solo el 10 %. Es la huella
+## del chip de 8 bits (R27).
+func _flat_ratio(cue: String) -> float:
+	var st: AudioStreamWAV = AudioBank.get_stream(cue)
+	if st == null:
+		return 0.0
+	var d: PackedByteArray = st.data
+	var n: int = d.size() / 2
+	if n < 64:
+		return 0.0
+	var peak := 0.0
+	var vals := PackedFloat32Array()
+	vals.resize(n)
+	for i in n:
+		var v: float = float(d.decode_s16(i * 2)) / 32768.0
+		vals[i] = v
+		peak = maxf(peak, absf(v))
+	if peak <= 0.0001:
+		return 0.0
+	var flat := 0
+	var thr: float = peak * 0.01
+	for i in range(1, n):
+		if absf(vals[i] - vals[i - 1]) < thr:
+			flat += 1
+	return float(flat) / float(n - 1)
+
 ## Energía cuadrática media (RMS): detecta silencios y melodías demasiado
 ## débiles.
 func _rms(cue: String) -> float:
@@ -89,8 +116,10 @@ func _process(_delta: float) -> bool:
 				continue
 			chk(st.format == AudioStreamWAV.FORMAT_16_BITS, "L_FMT_" + str(cue))
 			var dur := st.get_length()
-			if cue in ["victory", "defeat"]:
-				chk(dur >= 2.8 and dur <= 3.2, "L_DUR_MELODY_" + str(cue))
+			if cue in ["victory", "defeat", "fanfare"]:
+				# R27: melodias 8-bit nuevas: victoria 2,6 s, derrota 2,3 s y
+				# fanfarria de partida ganada 3,2 s.
+				chk(dur >= 2.0 and dur <= 3.4, "L_DUR_MELODY_" + str(cue))
 			else:
 				chk(st.mix_rate == 22050, "L_RATE_" + str(cue))
 				chk(dur >= 0.03 and dur <= 1.0, "L_DUR_" + str(cue))
@@ -113,6 +142,17 @@ func _process(_delta: float) -> bool:
 			chk(victory.data.size() != AudioBank.get_stream("result").data.size(), "L_MELODY_VS_RESULT")
 			chk(not AudioBank.is_loop("victory") and not AudioBank.is_loop("defeat"), "L_MELODY_NO_LOOP")
 			chk(_rms("victory") > 0.002 and _rms("defeat") > 0.002, "L_MELODY_NOT_SILENT")
+			# R27: las melodias son chiptune (pulso + triangulo + ruido): la
+			# muestra se queda plana entre flancos. Un seno da ~0,10.
+			var flat_v := _flat_ratio("victory")
+			var flat_d := _flat_ratio("defeat")
+			var flat_f := _flat_ratio("fanfare")
+			chk(flat_v > 0.55, "L_CHIPTUNE_VICTORY flat=%.2f" % flat_v)
+			chk(flat_d > 0.55, "L_CHIPTUNE_DEFEAT flat=%.2f" % flat_d)
+			chk(flat_f > 0.55, "L_CHIPTUNE_FANFARE flat=%.2f" % flat_f)
+			chk(AudioBank.get_stream("fanfare") != null, "L_FANFARE_STREAM")
+			chk(not AudioBank.is_loop("fanfare"), "L_FANFARE_NO_LOOP")
+			print("  chiptune flat victory=%.2f defeat=%.2f fanfare=%.2f" % [flat_v, flat_d, flat_f])
 			print("  melody rms victory=", snappedf(_rms("victory"), 0.0001), " defeat=", snappedf(_rms("defeat"), 0.0001))
 		# El metal ligero y el pesado no duran lo mismo.
 		chk(AudioBank.get_stream("hit_light").data.size() < AudioBank.get_stream("hit_heavy").data.size(), "L_HIT_SIZE")

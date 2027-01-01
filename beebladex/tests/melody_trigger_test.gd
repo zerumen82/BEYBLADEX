@@ -31,7 +31,8 @@ func _process(_delta: float) -> bool:
 		main._end_battle({"winner": "P1", "finish": "SPIN", "points": 1}, "")
 	if f == 6:
 		chk(main.melody_events > 0, "M_PLAYED")
-		chk(main.melody_player != null and main.melody_player.stream == AudioBank.get_stream("victory"), "M_VICTORY")
+		# R27: al decidirse la partida con P1 ganador suena la fanfarria 8-bit.
+		chk(main.melody_player != null and main.melody_player.stream == AudioBank.get_stream("fanfare"), "M_FANFARE")
 		chk(main.match_over, "M_MATCH_OVER")
 		main._reset_match()
 		main.p1_score = 0

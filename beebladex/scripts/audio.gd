@@ -1,7 +1,8 @@
 extends RefCounted
-## Efectos procedurales y melodías instrumentales originales de resultado.
+## Efectos procedurales y melodías 8-bit de resultado.
 ## Los efectos se generan y cachean en PCM mono a 22.050 Hz; las melodías
-## se cargan desde archivos WAV importados del proyecto.
+## (victoria, derrota y fanfarria) son WAV chiptune importados del proyecto
+## y regenerables con tools/gen_chiptune.py.
 
 const RATE := 22050
 
@@ -12,7 +13,7 @@ static func cue_names() -> PackedStringArray:
 	return PackedStringArray([
 		"countdown", "go", "launch", "hit_light", "hit_heavy", "x_dash",
 		"boost", "burst", "out", "trick", 		"spin_loop", "ui_tick", "result",
-		"victory", "defeat",
+		"victory", "defeat", "fanfare",
 	])
 
 
@@ -64,6 +65,9 @@ static func _build(cue: String) -> AudioStreamWAV:
 			return load("res://audio/victory.wav") as AudioStreamWAV
 		"defeat":
 			return load("res://audio/defeat.wav") as AudioStreamWAV
+		"fanfare":
+			# R27: fanfarria 8-bit de partida ganada.
+			return load("res://audio/fanfare.wav") as AudioStreamWAV
 	return null
 
 # --- utilidades de síntesis ------------------------------------------------

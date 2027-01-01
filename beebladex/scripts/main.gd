@@ -3448,6 +3448,11 @@ func _end_battle(result: Dictionary, fallback: String) -> void:
 	status_label.text = text
 	if winner != "" and (p1_score >= MATCH_TO or p2_score >= MATCH_TO):
 		match_over = true
+		# R27: si gana P1 la partida, la melodia de ronda deja paso a la
+		# fanfarria 8-bit (mismo reproductor, corta la anterior). Si gana P2 se
+		# mantiene la melodia de derrota.
+		if winner == "P1":
+			play_melody("fanfare")
 		winner_label.text = "¡GANA %s · %s!\n%s  (+%d)\nPARTIDA GANADA" % [winner, winner_name, _finish_label(finish), points]
 		winner_label.add_theme_font_size_override("font_size", 40)
 		winner_label.offset_top = -84.0

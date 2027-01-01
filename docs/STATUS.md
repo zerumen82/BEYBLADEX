@@ -2,6 +2,14 @@
 
 Fecha: 2026-12-31
 
+## 2027-01-01 · R27 · melodias 8-bit de victoria, derrota y fanfarria
+
+- **Sintesis nueva** (`tools/gen_chiptune.py`, WAV mono 16 bits 44,1 kHz): onda de pulso con duty 12,5/25/50 %, vibrato, bajo triangular y percusion de ruido filtrado (choque, caja, caida). `audio/victory.wav` (2,6 s), `audio/defeat.wav` (2,3 s) y `audio/fanfare.wav` (3,2 s, nueva).
+- **Disparo:** victoria de ronda en P1 -> `victory`; derrota -> `defeat`; cuando P1 decide la **partida** suena `fanfare` (sustituye a la de ronda en el mismo reproductor); si decide P2 se mantiene `defeat`.
+- **Banco:** cue `fanfare` (16 en total). `tests/audio_test.gd` mide la huella de pulso (`_flat_ratio`: proporcion de muestras planas entre flancos) — victoria 0,80, derrota 0,97, fanfarria 0,81; un seno da 0,10. `melody_trigger_test.gd` pasa a exigir `fanfare` al decidirse la partida con P1.
+- **Nota:** las melodias se importan con `compress/mode=0` (PCM); con el modo QOA por defecto `stream.data` no esta disponible y las pruebas de forma leen ceros.
+- Suite **46/46**.
+
 ## 2027-01-01 · R23 · proporcion de la peonza y del estadio
 
 - **Medida de partida:** peonza 0,26 m en una zona de 5,12 m (BEY/BATTLE = 0,051); en Beyblade X real es ~0,12.

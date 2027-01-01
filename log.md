@@ -1,3 +1,11 @@
+## 2027-01-01 - R27: melodias 8-bit (pulso, triangulo y ruido)
+
+- `tools/gen_chiptune.py` regenera `audio/victory.wav` (2,6 s), `audio/defeat.wav` (2,3 s) y `audio/fanfare.wav` (3,2 s, nueva).
+- `audio.gd`: cue `fanfare` (16 cues). `main.gd`: P1 decide la partida -> `fanfare`; P2 decide -> se queda `defeat`.
+- Tests: `_flat_ratio` (0,80 / 0,97 / 0,81 frente a 0,10 de un seno) y `melody_trigger_test` con `fanfare`.
+- **Gotcha:** WAV nuevos importados con `compress/mode=2` (QOA) dejan `stream.data` vacio en los tests de forma; hay que poner `compress/mode=0`.
+
+
 ## 2027-01-01 - R23: la peonza se hace grande y el estadio se estrecha
 
 - `GameConfig.ARENA_SCALE = 0.84` en `stadium.gd::_apply_preset` (lados, muro, cuenco, carril y zonas) y colisionador 0,16 -> 0,21 en `beyblade.tscn`; `main.gd` reescala lanzadores y spawn; `launch_spawn_z` con 0,36 de margen.
