@@ -2,6 +2,16 @@
 
 Fecha: 2026-12-31
 
+
+## 2027-01-02 · R29 · avisos centrados, estela visible, marca de caida y lanzamiento perfecto
+
+- **V2:** `impact_notice` (ROCE/IMPACTO/GOLPE FUERTE) y `trick_label` (¡P1 · TRUCO!) dejan las esquinas y pasan a una banda centrada bajo el marcador (y=178 y 210, ancho 600). Ya no tapan las barras de giro.
+- **V3:** estela del giro mas opaca y ancha: 10 segmentos con alfa 1,0 -> 0,25 (antes 9 con 1,0 -> 0,02), emision 5,0 -> 1,8 y ancho 0,21 del radio.
+- **J1:** `beyblade.predict_landing(dir, power, from)` repite el vuelo real (altura, velocidad y gravedad de `launch()`); `main._landing_markers` dibuja un aro del color del jugador en ese punto, visible solo en la pantalla de carga y recalculado en `_update_arrow()` al mover angulo, altura o carga. Medido: con carga llena el lanzamiento pasa del centro y el aro lo acompana.
+- **J2:** banda dorada al final de la barra de carga (`PerfectZone`, 86-100 %). Soltar dentro = **PERFECTO (+8 % de giro inicial)**; pasarse de la banda = PASADO (-6 %). El tope de carga sube a 1,35x para que "pasarse" exista; la potencia sigue recortada a MAX_POWER. La CPU cobra PERFECTO en dificil. Aviso en el rotulo de estado y sfx al soltar.
+- Test nuevo `r29_test.gd` (posiciones de los avisos, alfas de la estela, banda dorada, marcadores visibles/sensibles al angulo, bonus aplicado, calidad FLOJO/PASADO, giro inicial con +8 %). Suite **51/51**.
+- **Traza de marcador:** con `--traza-mando` (Jugar.cmd) ahora se registra en partida.log cada ronda decidida (ganador, final, puntos, marcador), la vuelta al menu, la partida nueva y la partida ganada. `tests/diag_pad_flow.gd` recorre el flujo real A -> ronda -> A: 1-0, 2-0, 3-0, 4-0 y partida nueva 0-0.
+
 ## 2027-01-02 · R28b · el mando lanza con un boton (2P mando + teclado)
 
 - **Sintoma:** en 2P con un jugador al mando (DragonRise) y otro al teclado la ronda no arrancaba: el mando solo podia cargar con el gatillo, y si el HID no lo reporta el jugador nunca queda listo.

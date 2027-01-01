@@ -279,16 +279,20 @@ func _build_spin_ring() -> void:
 	# Patron asimetrico: una estela principal y tres rezagos. Cuatro segmentos
 	# identicos tenian simetria de orden 4 y a 18 Hz parecian girar mas despacio
 	# (efecto estroboscopico a 60 fps). La cola unica si se lee rapido.
+	# R29 (V3): cola mas opaca y ancha. Con las alfas antiguas la estela se
+	# leia como un roce y no como un giro; ahora el arco barre casi media
+	# vuelta y se distingue la direccion del trompo de un vistazo.
 	var trail := [
-		{"a": 0.0, "len": 0.92, "alpha": 1.0, "glow": 4.2},
-		{"a": -0.26, "len": 0.58, "alpha": 0.50, "glow": 1.8},
-		{"a": -0.52, "len": 0.38, "alpha": 0.28, "glow": 1.0},
-		{"a": -0.80, "len": 0.23, "alpha": 0.16, "glow": 0.6},
-		{"a": -1.08, "len": 0.16, "alpha": 0.10, "glow": 0.45},
-		{"a": -1.36, "len": 0.11, "alpha": 0.06, "glow": 0.25},
-		{"a": -1.62, "len": 0.07, "alpha": 0.04, "glow": 0.18},
-		{"a": -1.88, "len": 0.05, "alpha": 0.03, "glow": 0.14},
-		{"a": -2.14, "len": 0.03, "alpha": 0.02, "glow": 0.10},
+		{"a": 0.0, "len": 1.00, "alpha": 1.0, "glow": 5.0},
+		{"a": -0.24, "len": 0.66, "alpha": 0.78, "glow": 3.0},
+		{"a": -0.50, "len": 0.45, "alpha": 0.56, "glow": 2.0},
+		{"a": -0.78, "len": 0.30, "alpha": 0.40, "glow": 1.4},
+		{"a": -1.06, "len": 0.22, "alpha": 0.28, "glow": 1.0},
+		{"a": -1.34, "len": 0.16, "alpha": 0.20, "glow": 0.7},
+		{"a": -1.62, "len": 0.11, "alpha": 0.13, "glow": 0.5},
+		{"a": -1.90, "len": 0.08, "alpha": 0.09, "glow": 0.4},
+		{"a": -2.16, "len": 0.05, "alpha": 0.06, "glow": 0.3},
+		{"a": -2.42, "len": 0.04, "alpha": 0.04, "glow": 0.22},
 	]
 	var rad := collision_radius * 2.1
 	for t in trail:
@@ -303,7 +307,7 @@ func _build_spin_ring() -> void:
 		var a := float(t["a"])
 		var seg := MeshInstance3D.new()
 		var box := BoxMesh.new()
-		box.size = Vector3(rad * float(t["len"]), 0.007, rad * 0.17)
+		box.size = Vector3(rad * float(t["len"]), 0.008, rad * 0.21)
 		seg.mesh = box
 		seg.position = Vector3(cos(a) * rad, 0.012, sin(a) * rad)
 		seg.rotation.y = -a + 0.35
@@ -779,10 +783,37 @@ func _decay_spin(delta: float) -> void:
 
 ## Height of the bowl surface under the bey.
 func _surface_y() -> float:
+	return _surface_y_at(global_position)
+
+## Bowl height at any point (used by the landing marker, R29).
+func _surface_y_at(pos: Vector3) -> float:
 	var stadium := _stadium()
 	if stadium != null and stadium.has_method("surface_height_at"):
-		return float(stadium.surface_height_at(global_position.x, global_position.z))
+		return float(stadium.surface_height_at(pos.x, pos.z))
 	return 0.0
+
+## R29 (J1): donde caera el trompo si se lanza asi. Repite el vuelo real
+## (misma altura, velocidad y gravedad que launch()) para que el jugador vea
+## el punto de caida antes de soltar. Sin el azar de +-3 % ni el giro de 1,5.
+func predict_landing(direction: Vector3, power: float, from: Vector3) -> Vector3:
+	var dir := direction
+	dir.y = 0.0
+	if dir.length() < 0.001:
+		dir = Vector3.FORWARD
+	dir = dir.normalized()
+	var pr := clampf(power / 4.0, 0.0, 1.0)
+	var speed := power * launch_speed_per_power * lerpf(0.80, 1.10, pr) * launch_speed_mult
+	var pos := from
+	pos.y = maxf(pos.y, _surface_y_at(pos) + launch_height)
+	var vel := dir * speed
+	var g := float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.8))
+	var dt := 1.0 / 60.0
+	for i in 300:
+		vel.y -= g * dt
+		pos += vel * dt
+		if pos.y <= _surface_y_at(pos) + 0.05:
+			break
+	return Vector3(pos.x, _surface_y_at(pos), pos.z)
 
 ## Tip friction: the spinning tip grips the bowl and pushes the bey along
 ## the tangent of the bowl (precession drift). It is a real force applied to

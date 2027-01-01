@@ -336,6 +336,14 @@ var _countdown_running: bool = false
 var _countdown_id: int = 0
 var _arrow: MeshInstance3D = null
 var _arrow_head: MeshInstance3D = null
+## R29 (J1): anillo de puntos donde caera cada trompo con el angulo actual.
+## R29 (J2): calidad del ultimo lanzamiento de cada jugador.
+var p1_charge_quality: String = ""
+var p2_charge_quality: String = ""
+var p1_spin_bonus: float = 1.0
+var p2_spin_bonus: float = 1.0
+var _landing_markers: Array[MeshInstance3D] = []
+var _landing_ring: MeshInstance3D = null
 var p1_launcher: Node3D = null
 var p2_launcher: Node3D = null
 ## Launch FX live outside the launcher roots so they stay visible while the
@@ -354,6 +362,12 @@ const LAUNCH_HEIGHT := 2.0
 const MIN_POWER := 0.6
 const MAX_POWER := 4.0
 const CHARGE_TIME_MAX := 1.6
+## R29 (J2): soltar dentro de la banda dorada da un lanzamiento PERFECTO
+## (+8 % de giro inicial); pasarse de la banda lo deja en PASADO (-6 %).
+const PERFECT_CHARGE_MIN := 0.86
+const PERFECT_SPIN_BONUS := 1.08
+const OVERCHARGE_SPIN_PENALTY := 0.94
+const CHARGE_OVER_LIMIT := 1.35
 const START_POWER := 2.5
 const COUNT_STEP := 0.7
 const MATCH_TO := 4
@@ -492,6 +506,7 @@ func _ready() -> void:
 	_build_scoreboard()
 	_build_boost_meters()
 	_build_launchers()
+	_build_landing_markers()
 	_apply_models()
 	if camera_rig != null and camera_rig.has_method("set_player_side"):
 		camera_rig.set_player_side(p1_left)
@@ -1384,11 +1399,11 @@ func _build_blade_thumbs() -> void:
 	trick_label = Label.new()
 	trick_label.name = "TrickLabel"
 	trick_label.anchor_left = 0.5
-	trick_label.anchor_right = 1.0
-	trick_label.offset_left = 262.0
-	trick_label.offset_right = -8.0
-	trick_label.offset_top = 2.0
-	trick_label.offset_bottom = 26.0
+	trick_label.anchor_right = 0.5
+	trick_label.offset_left = -300.0
+	trick_label.offset_right = 300.0
+	trick_label.offset_top = 210.0
+	trick_label.offset_bottom = 244.0
 	trick_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	trick_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	trick_label.add_theme_font_override("font", UiTheme.bold())
@@ -1757,6 +1772,7 @@ func _apply_theme() -> void:
 	var ui_theme := UiTheme.build()
 	$UI/Panel.theme = ui_theme
 	$UI/HUD.theme = ui_theme
+	_build_perfect_zone()
 
 	var title: Label = $UI/Panel/VBox/Title
 	title.add_theme_font_override("font", UiTheme.bold())
@@ -1847,14 +1863,16 @@ func _build_scoreboard() -> void:
 	battle_meter.offset_bottom = 74.0
 	battle_meter.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(battle_meter)
+	# R29 (V2): los avisos de impacto viven en una banda centrada bajo el
+	# marcador; antes se apoyaban sobre las barras de giro de cada jugador.
 	impact_notice = Label.new()
 	impact_notice.name = "ImpactNotice"
-	impact_notice.anchor_left = 0.0
+	impact_notice.anchor_left = 0.5
 	impact_notice.anchor_right = 0.5
-	impact_notice.offset_left = 8.0
-	impact_notice.offset_right = -262.0
-	impact_notice.offset_top = 2.0
-	impact_notice.offset_bottom = 26.0
+	impact_notice.offset_left = -300.0
+	impact_notice.offset_right = 300.0
+	impact_notice.offset_top = 178.0
+	impact_notice.offset_bottom = 208.0
 	impact_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	impact_notice.add_theme_font_size_override("font_size", 18)
 	impact_notice.add_theme_constant_override("outline_size", 4)
@@ -1998,6 +2016,65 @@ func _set_scoreboard() -> void:
 	score_p2_value.add_theme_color_override("font_color", leader if p2_score > p1_score else normal)
 	# Texto accesible/compatibilidad con el Label original (oculto).
 	score_hud.text = "%s %d - %d %s" % [str(m1.get("name", "P1")), p1_score, p2_score, str(m2.get("name", "P2"))]
+
+## R29 (J1): marca de caida. Un aro plano sobre el cuenco en el punto exacto
+## que da `predict_landing`, con el color del jugador. Se refresca mientras se
+## apunta, asi que el angulo y la altura tienen consecuencia visible.
+func _build_landing_markers() -> void:
+	for old in _landing_markers:
+		if old != null and is_instance_valid(old):
+			remove_child(old)
+			old.queue_free()
+	_landing_markers.clear()
+	for i in 2:
+		var mi := MeshInstance3D.new()
+		mi.name = "LandingMarkerP%d" % (i + 1)
+		var torus := TorusMesh.new()
+		torus.inner_radius = 0.085
+		torus.outer_radius = 0.13
+		torus.rings = 24
+		torus.ring_segments = 8
+		mi.mesh = torus
+		var col := Color(0.25, 0.90, 1.0) if i == 0 else Color(1.0, 0.55, 0.20)
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = col
+		mat.emission_enabled = true
+		mat.emission = col
+		mat.emission_energy_multiplier = 1.8
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mi.material_override = mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visible = false
+		add_child(mi)
+		_landing_markers.append(mi)
+
+## Punto de caida previsto para un jugador con su angulo, altura y carga.
+func _landing_point(player: int) -> Vector3:
+	var bey: Node = p1 if player == 1 else p2
+	if bey == null or not bey.has_method("predict_landing"):
+		return Vector3.ZERO
+	var charging := p1_charging if player == 1 else p2_charging
+	var charge_t := p1_charge_time if player == 1 else p2_charge_time
+	var power := _power_from_charge(charge_t) if charging else MIN_POWER
+	power *= float(_current_launcher()["power"])
+	return bey.predict_landing(_launch_dir(player), power, _spawn_for(player))
+
+func _update_landing_markers() -> void:
+	var in_ready: bool = state == State.READY_P1 or state == State.READY_P2
+	for i in 2:
+		if i >= _landing_markers.size():
+			continue
+		var mi := _landing_markers[i]
+		if mi == null or not is_instance_valid(mi):
+			continue
+		mi.visible = in_ready
+		if not in_ready:
+			continue
+		var p := _landing_point(i + 1)
+		mi.position = Vector3(p.x, p.y + 0.012, p.z)
+		mi.rotation.x = PI * 0.5
+		mi.rotation.y = 0.0
 
 func _build_launchers() -> void:
 	_arrow = null
@@ -2345,6 +2422,8 @@ func _trick_kind_label(kind: String) -> String:
 	return kind
 
 func _reset_match() -> void:
+	if OS.get_cmdline_user_args().has("--traza-mando"):
+		print("Vuelta al menu: marcador a 0-0 (era ", p1_score, "-", p2_score, ") estado ", state)
 	p1_score = 0
 	p2_score = 0
 	match_over = false
@@ -2386,6 +2465,8 @@ func _result_continue() -> void:
 		_reset_battle()
 
 func _start_match() -> void:
+	if OS.get_cmdline_user_args().has("--traza-mando"):
+		print("Partida nueva: marcador a 0-0")
 	if mode_select.selected == 0 and p2_select.selected == models.size():
 		var candidates: Array[int] = []
 		for i in models.size():
@@ -2421,6 +2502,10 @@ func _reset_battle() -> void:
 	_countdown_id += 1
 	p1_aim_deg = 0.0
 	p2_aim_deg = 0.0
+	p1_charge_quality = ""
+	p2_charge_quality = ""
+	p1_spin_bonus = 1.0
+	p2_spin_bonus = 1.0
 	if camera_rig != null and camera_rig.has_method("reset_focus"):
 		camera_rig.reset_focus()
 	p1.reset_to(_spawn_for(1))
@@ -2488,6 +2573,26 @@ func _update_ui_screen() -> void:
 	$UI/HUD/ChargeBar.visible = showing_charge
 	$UI/HUD/ChargeStatus.visible = showing_charge
 	$UI/HUD/LaunchFastButton.visible = showing_charge
+
+## R29 (J2): banda dorada al final de la barra de carga. Marca donde hay que
+## soltar para el lanzamiento perfecto; el resto de la barra es carga normal.
+func _build_perfect_zone() -> void:
+	var bar := get_node_or_null("UI/HUD/ChargeBar") as ProgressBar
+	if bar == null or bar.has_node("PerfectZone"):
+		return
+	var zone := ColorRect.new()
+	zone.name = "PerfectZone"
+	zone.color = Color(1.0, 0.86, 0.32, 0.26)
+	zone.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	zone.anchor_left = PERFECT_CHARGE_MIN
+	zone.anchor_right = 1.0
+	zone.anchor_top = 0.0
+	zone.anchor_bottom = 1.0
+	zone.offset_left = 0.0
+	zone.offset_right = 0.0
+	zone.offset_top = 0.0
+	zone.offset_bottom = 0.0
+	bar.add_child(zone)
 
 func _update_status() -> void:
 	match state:
@@ -2941,13 +3046,24 @@ func _pass_charge_key(event: InputEventKey, player: int) -> void:
 func _release_charge(player: int) -> void:
 	var t := p1_charge_time if player == 1 else p2_charge_time
 	var power := _power_from_charge(t)
+	var quality := _charge_quality(t)
+	var bonus := spin_bonus_for_quality(quality)
 	if player == 1:
 		p1_power = power
 		p1_ready = true
+		p1_charge_quality = quality
+		p1_spin_bonus = bonus
 	else:
 		p2_power = power
 		p2_ready = true
+		p2_charge_quality = quality
+		p2_spin_bonus = bonus
 	_update_status()
+	if quality == "PERFECTO":
+		status_label.text = "¡%s PERFECTO! +8%% de giro inicial" % ("P1" if player == 1 else "P2")
+		play_sfx("trick", -4.0, 1.2)
+	elif quality == "PASADO":
+		status_label.text = "%s pasado de carga: -6%% de giro inicial" % ("P1" if player == 1 else "P2")
 	_update_launcher()
 	_update_arrow()
 	_maybe_start_countdown()
@@ -2955,6 +3071,26 @@ func _release_charge(player: int) -> void:
 func _power_from_charge(t: float) -> float:
 	var ratio := clampf(t / CHARGE_TIME_MAX, 0.0, 1.0)
 	return lerpf(MIN_POWER, MAX_POWER, ratio)
+
+## R29 (J2): la calidad sale del tiempo de carga real, no de la potencia ya
+## recortada: dentro de la banda dorada es PERFECTO, por encima PASADO.
+func _charge_quality(t: float) -> String:
+	var ratio := t / CHARGE_TIME_MAX
+	if ratio > 1.0:
+		return "PASADO"
+	if ratio >= PERFECT_CHARGE_MIN:
+		return "PERFECTO"
+	if ratio >= 0.55:
+		return "BUENO"
+	return "FLOJO"
+
+func spin_bonus_for_quality(quality: String) -> float:
+	match quality:
+		"PERFECTO":
+			return PERFECT_SPIN_BONUS
+		"PASADO":
+			return OVERCHARGE_SPIN_PENALTY
+	return 1.0
 
 func _set_cpu_launch_values() -> void:
 	if mode_select == null or mode_select.selected != 0:
@@ -2966,6 +3102,9 @@ func _set_cpu_launch_values() -> void:
 		p2_power = randf_range(1.5, 2.5)
 	var aim_err := float(diff.get("aim_err", 3.0))
 	p2_aim_deg = clampf(randf_range(-aim_err, aim_err), -_aim_max_deg(), _aim_max_deg())
+	# R29 (J2): la CPU tambien cobra el lanzamiento perfecto, segun dificultad.
+	p2_charge_quality = "PERFECTO" if cpu_difficulty >= 2 else "BUENO"
+	p2_spin_bonus = spin_bonus_for_quality(p2_charge_quality)
 	p2_ready = true
 	_update_arrow()
 	_update_launcher()
@@ -3101,11 +3240,20 @@ func _launch_both() -> void:
 		p2.set("launcher_spin_mult", spin_mult)
 	p1.launch(_launch_dir(1), p1_power * power_mult)
 	p2.launch(_launch_dir(2), p2_power * power_mult)
+	_apply_spin_bonus(p1, p1_spin_bonus)
+	_apply_spin_bonus(p2, p2_spin_bonus)
 	state = State.BATTLE
 	_update_status()
 	_update_launcher()
 	_update_arrow()
 	_update_hud()
+
+## R29 (J2): el giro inicial premia o castiga el timing del lanzamiento.
+func _apply_spin_bonus(bey: Node, bonus: float) -> void:
+	if bey == null or is_equal_approx(bonus, 1.0):
+		return
+	bey.desired_spin = float(bey.desired_spin) * bonus
+	bey.last_spin_signed = bey.desired_spin
 
 func _surface_at(x: float, z: float) -> float:
 	if stadium_node != null and stadium_node.has_method("surface_height_at"):
@@ -3167,7 +3315,9 @@ func _update_arrow() -> void:
 			_arrow.visible = false
 		if _arrow_head != null:
 			_arrow_head.visible = false
+		_update_landing_markers()
 		return
+	_update_landing_markers()
 	var power := MIN_POWER
 	if p1_charging:
 		power = _power_from_charge(p1_charge_time)
@@ -3533,13 +3683,14 @@ func _process(_delta: float) -> void:
 	var in_ready: bool = state == State.READY_P1 or state == State.READY_P2
 	if in_ready and (p1_charging or p2_charging):
 		if p1_charging:
-			p1_charge_time = minf(p1_charge_time + _delta, CHARGE_TIME_MAX)
+			p1_charge_time = minf(p1_charge_time + _delta, CHARGE_TIME_MAX * CHARGE_OVER_LIMIT)
 		if p2_charging:
-			p2_charge_time = minf(p2_charge_time + _delta, CHARGE_TIME_MAX)
+			p2_charge_time = minf(p2_charge_time + _delta, CHARGE_TIME_MAX * CHARGE_OVER_LIMIT)
 		var shown := maxf(p1_charge_time if p1_charging else 0.0, p2_charge_time if p2_charging else 0.0)
-		status_label.text = "Cargando %d%%" % int(shown / CHARGE_TIME_MAX * 100.0)
+		var ratio_shown := shown / CHARGE_TIME_MAX
+		status_label.text = ("¡SUELTA! %d%%" % int(ratio_shown * 100.0)) if ratio_shown >= PERFECT_CHARGE_MIN and ratio_shown <= 1.0 else ("Pasado %d%%" % int(ratio_shown * 100.0) if ratio_shown > 1.0 else "Cargando %d%%" % int(ratio_shown * 100.0))
 		_refresh_charge_status()
-		$UI/HUD/ChargeBar.value = shown / CHARGE_TIME_MAX * 100.0
+		$UI/HUD/ChargeBar.value = clampf(ratio_shown * 100.0, 0.0, 100.0)
 		_update_arrow()
 		_update_launcher()
 	if launcher_pulse > 0.0:
@@ -3628,6 +3779,9 @@ func _end_battle(result: Dictionary, fallback: String) -> void:
 	if winner != "" and str(result.get("result", "")) != "RESTART":
 		_play_result_melody(winner)
 	_set_scoreboard()
+	if OS.get_cmdline_user_args().has("--traza-mando"):
+		print("Ronda decidida: ganador='", winner, "' final=", finish, " puntos=", points,
+			" -> marcador ", p1_score, "-", p2_score, " | ", text)
 	# El resultado se anuncia en grande con el NOMBRE del blade ganador.
 	var winner_name := ""
 	var winner_blade: Dictionary = {}
@@ -3665,6 +3819,8 @@ func _end_battle(result: Dictionary, fallback: String) -> void:
 	status_label.text = text
 	if winner != "" and (p1_score >= MATCH_TO or p2_score >= MATCH_TO):
 		match_over = true
+		if OS.get_cmdline_user_args().has("--traza-mando"):
+			print("PARTIDA GANADA por ", winner, " ", p1_score, "-", p2_score)
 		# R27: si gana P1 la partida, la melodia de ronda deja paso a la
 		# fanfarria 8-bit (mismo reproductor, corta la anterior). Si gana P2 se
 		# mantiene la melodia de derrota.

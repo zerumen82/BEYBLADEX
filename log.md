@@ -1,5 +1,10 @@
 ## 2027-01-01 - R24: miniaturas de estadio en el menu principal
 
+## 2027-01-02 - R29: avisos centrados, estela visible, marca de caida, lanzamiento perfecto
+
+- V2 avisos fuera de los medidores; V3 estela 10 segmentos opacos; J1 aro de caida con prediccion del vuelo; J2 banda dorada + PERFECTO/PASADO con +-8% de giro.
+- Traza de marcador en partida.log con --traza-mando; diag_pad_flow.gd valida el flujo real de botones A.
+
 ## 2027-01-02 - R28b: comprobacion del marcador 2P y aviso al entrar en RESULT
 
 - Partida 2P real (mando + teclado): P1 4-0 y PARTIDA GANADA, marcador correcto; matriz de los cinco finales correcta.
