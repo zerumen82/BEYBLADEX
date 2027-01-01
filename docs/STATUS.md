@@ -2,6 +2,13 @@
 
 Fecha: 2026-12-31
 
+## 2027-01-01 · R24 · miniaturas de estadio en el menu
+
+- `tools/gen_stadium_thumbs.gd` instancia cada estadio real en un `SubViewport` ortografico cenital (160x160, fondo transparente) y guarda `ui/stadiums/st_<i>.png` (8 archivos).
+- `main.gd`: la lista de estadios usa `add_icon_item` con la miniatura a 36 px; junto al selector hay un `StadiumThumb` de 46 px que cambia al elegir y al pasar por la lista (`_apply_stadium_thumb`), con vuelta al elegido al cerrar.
+- Encaje: `footprint_radius()` es la diagonal de la base, no el semiejer; con el se recortaba el muro. El encuadre usa `max(outer_x, outer_z) * 2.16`.
+- Test nuevo `stadium_thumbs_test.gd` (existencia y tamano de los PNG, iconos, vista previa, hover y vuelta). Suite **47/47**.
+
 ## 2027-01-01 · R27 · melodias 8-bit de victoria, derrota y fanfarria
 
 - **Sintesis nueva** (`tools/gen_chiptune.py`, WAV mono 16 bits 44,1 kHz): onda de pulso con duty 12,5/25/50 %, vibrato, bajo triangular y percusion de ruido filtrado (choque, caja, caida). `audio/victory.wav` (2,6 s), `audio/defeat.wav` (2,3 s) y `audio/fanfare.wav` (3,2 s, nueva).

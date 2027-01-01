@@ -1,5 +1,11 @@
 # BEYBLADEX - Bitácora (memory)
 
+## 2027-01-01 - R24 (miniaturas de estadio)
+
+- Generador: `tools/gen_stadium_thumbs.gd` (necesita ventana; `SubViewport` con `transparent_bg`, camara ortografica a 8 m mirando abajo, `cam.size = max(outer_x, outer_z) * 2.16`).
+- **OJO:** `stadium.footprint_radius()` es la diagonal de la base (sqrt(ox^2+oz^2)); usarla como tamano de camara recorta el muro.
+- UI: `stadium_select.add_icon_item` (36 px) + `stadium_thumb` 46 px en la fila; hover en `_preview_selector("stadium", i)`. Test `stadium_thumbs_test.gd`. Suite **47/47**.
+
 ## 2027-01-01 - R27 (chiptune 8-bit: victoria, derrota y fanfarria)
 
 - `tools/gen_chiptune.py` (numpy): pulso con duty, vibrato, triangulo y ruido filtrado. Escribe en `beebladex/audio/`.

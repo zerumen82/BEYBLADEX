@@ -213,6 +213,8 @@ const LAUNCH_HEIGHTS_CM := [5, 10, 15, 20]
 var launch_height_cm: int = 20
 var height_select: OptionButton = null
 var stadium_select: OptionButton = null
+# R24: miniatura del estadio activo junto al selector.
+var stadium_thumb: TextureRect = null
 var launcher_select: OptionButton = null
 var p1_thumb: TextureRect = null
 var p2_thumb: TextureRect = null
@@ -505,10 +507,23 @@ func _build_stadium_option() -> void:
 	stadium_select = OptionButton.new()
 	stadium_select.name = "StadiumSelect"
 	for i in StadiumDefs.THEMES.size():
-		stadium_select.add_item(str(StadiumDefs.THEMES[i]["name"]), i)
+		# R24: cada estadio lleva su miniatura real (vista cenital generada con
+		# tools/gen_stadium_thumbs.gd) en la lista y junto al selector.
+		var sicon := _stadium_list_icon(i)
+		if sicon != null:
+			stadium_select.add_icon_item(sicon, str(StadiumDefs.THEMES[i]["name"]), i)
+		else:
+			stadium_select.add_item(str(StadiumDefs.THEMES[i]["name"]), i)
 	stadium_select.selected = 0
 	stadium_select.item_selected.connect(_on_stadium_selected)
 	row.add_child(stadium_select)
+	stadium_thumb = TextureRect.new()
+	stadium_thumb.name = "StadiumThumb"
+	stadium_thumb.custom_minimum_size = Vector2(46, 46)
+	stadium_thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	stadium_thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	stadium_thumb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(stadium_thumb)
 	vbox.add_child(row)
 	vbox.move_child(row, 4)
 
@@ -1384,6 +1399,23 @@ func _list_icon(path: String) -> Texture2D:
 	_list_icon_cache[path] = out
 	return out
 
+## R24: miniatura 36 px para la lista desplegable y 160 px para la vista previa.
+func _stadium_list_icon(index: int) -> Texture2D:
+	return _list_icon("res://ui/stadiums/st_%d.png" % index)
+
+func _stadium_thumb_tex(index: int) -> Texture2D:
+	var path := "res://ui/stadiums/st_%d.png" % index
+	if not ResourceLoader.exists(path):
+		return null
+	return load(path) as Texture2D
+
+func _apply_stadium_thumb(index: int) -> void:
+	if stadium_thumb == null:
+		return
+	var t := _stadium_thumb_tex(clampi(index, 0, StadiumDefs.THEMES.size() - 1))
+	stadium_thumb.texture = t
+	stadium_thumb.visible = t != null
+
 ## Al pasar por la lista desplegable se ve el nombre del elemento en el status
 ## y su thumbnail grande en el marco del jugador (vuelve al elegido al cerrar).
 func _preview_selector(which: String, index: int) -> void:
@@ -1401,6 +1433,8 @@ func _preview_selector(which: String, index: int) -> void:
 				_apply_blade_thumb(p1_thumb, p1_thumb_frame, m)
 			else:
 				_apply_blade_thumb(p2_thumb, p2_thumb_frame, m)
+		"stadium":
+			_apply_stadium_thumb(index)
 		"launcher":
 			var l: Dictionary = LAUNCHER_TYPES[clampi(index, 0, LAUNCHER_TYPES.size() - 1)]
 			if launcher_thumb != null:
@@ -1612,6 +1646,7 @@ func _preview_preview(which: String, index: int) -> void:
 		p2_preview.setup(m, "P2 · PREVISUALIZAR", Color(1.0, 0.62, 0.25, 1.0))
 
 func _on_stadium_selected(index: int) -> void:
+	_apply_stadium_thumb(index)
 	if stadium_node == null:
 		return
 	var safe_index := clampi(index, 0, StadiumDefs.THEMES.size() - 1)

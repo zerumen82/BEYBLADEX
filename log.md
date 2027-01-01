@@ -1,3 +1,10 @@
+## 2027-01-01 - R24: miniaturas de estadio en el menu principal
+
+- `tools/gen_stadium_thumbs.gd`: SubViewport ortografico cenital por estadio -> `ui/stadiums/st_<i>.png` (160 px).
+- `main.gd`: iconos en `stadium_select` y `StadiumThumb` de 46 px junto al selector; se actualiza al elegir y al pasar por la lista.
+- Test `stadium_thumbs_test.gd`; suite **47/47**.
+
+
 ## 2027-01-01 - R27: melodias 8-bit (pulso, triangulo y ruido)
 
 - `tools/gen_chiptune.py` regenera `audio/victory.wav` (2,6 s), `audio/defeat.wav` (2,3 s) y `audio/fanfare.wav` (3,2 s, nueva).
