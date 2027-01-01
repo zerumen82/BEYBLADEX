@@ -8,6 +8,15 @@ Fecha: 2026-12-31
 
 
 
+
+## 2027-01-02 · R35 · salidas reales por estadio + Beystadium (Hasbro) y Wide Xtreme (BX-32)
+
+- **Salidas con las medidas de fabrica**: cada tema define `over_zone_cm`, `xtreme_zone_cm` y `over_angle`. El BX-10 oficial queda con Over de 12 cm en las esquinas (angulo 0,80 rad) y Xtreme de 19 cm al centro del mismo lado, como el estadio real.
+- **Beystadium (Hasbro)**: el "bucket" de 38,5 cm con zona de combate de solo 28 cm, tornado ridge de 21 cm casi pegado al muro, Over de 9 cm y Xtreme de 10 cm, y **cuarta salida (knockout) en el lado opuesto** (`back_gap`, con soporte de hueco que cruza ±PI). Fisica: agarre 1,05, dash 1,10, rebote 1,08.
+- **Wide Xtreme (BX-32)**: 60 x 46 cm, el estadio mas grande de la linea; elipse ancha con el mismo ridge de 21 cm. Fisica: desgaste 0,96, dash 1,03.
+- `THEMES` pasa de 13 a 15; `stadium_hyperion_test` actualizado; miniaturas `st_13`/`st_14` generadas con `tools/gen_stadium_thumbs.gd`. Capturas revisadas de oficial y Hasbro. Suite **52/52**.
+- Pendiente: **blade nueva**. El catalogo son las 16 con GLB real; no queda ningun modelo libre en `assets/models`, asi que hace falta un GLB nuevo para anadir otra blade (la busqueda web se agoto hoy).
+
 ## 2027-01-02 · R34 · fuera las blades inventadas y estadios con el aspecto real de Beyblade X
 
 - **Blades inventadas eliminadas.** Se borran las 8 creadas por codigo (`proc://`: Nova Lynx, Tigre Solar, Grifo Celeste, Tiburon Abisal, Escorpion Rojo, Fenix Carmesi, Dragon Glacial, Furia Cosmica), su script `scripts/proc_blade.gd`, sus miniaturas y el soporte `proc://` en `beyblade.load_model`. Catalogo = **16 blades, todas con modelo GLB real**. `blade_catalog_test` reescrito (16, GLB existente, sin `proc://`).

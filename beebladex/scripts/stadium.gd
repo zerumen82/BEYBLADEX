@@ -27,6 +27,7 @@ const THEMES := [
 	 "rim": Color(0.82,0.84,0.86), "outer": Color(0.30,0.32,0.35), "gold": Color(0.30,0.32,0.35),
 	 "x": Color(0.26,1.0,0.30), "over": Color(0.14,0.74,0.24), "ring": Color(0.46,0.49,0.52),
 	 "base": Color(0.36,0.38,0.41), "warm": Color(1.0,0.96,0.90), "cool": Color(0.72,0.86,1.0),
+	 "over_zone_cm": 12.0, "xtreme_zone_cm": 19.0, "over_angle": 0.80,
 	 "trait": "Pista oficial", "desc": "Equilibrada: la pista de torneo Beyblade X.",
 	 "grip": 1.03, "wear": 1.0, "dash": 1.06, "bounce": 1.0, "official": true},
 	{"name": "BX-10 Clásico", "shape": "circle",
@@ -156,6 +157,35 @@ const THEMES := [
 	 "base": Color(0.05,0.03,0.03), "warm": Color(1.0,0.86,0.74), "cool": Color(0.95,0.62,0.50),
 	 "trait": "Pista cruz", "desc": "Cuatro brazos: el giro aguanta mas y el borde rebota.",
 	 "grip": 1.02, "wear": 1.06, "dash": 1.0, "bounce": 1.10},
+	# R35 - dos estadios REALES mas, con sus medidas de fabrica
+	# (beyblade.fandom.com/wiki/Beystadium_(X_Series) y BX-32 Wide Xtreme).
+	# 13 - Beystadium de Hasbro (el "bucket"): cubo mas pequeno, zona de
+	# combate de solo 28 cm con el tornado ridge de 21 cm casi pegado al muro
+	# y una CUARTA salida en el lado opuesto.
+	{"name": "Beystadium (Hasbro)", "shape": "squircle", "shape_power": 3.6,
+	 "battle_x": 1.96, "battle_z": 1.96, "outer_x": 2.70, "outer_z": 2.70,
+	 "wall_height": 0.46, "wall_thickness": 0.20, "bowl_depth": 0.05,
+	 "rim_edge_height": 0.52, "lane_inner_radius": 1.47, "asymmetry": 0.03,
+	 "over_zone_cm": 9.0, "xtreme_zone_cm": 10.0, "over_angle": 0.78,
+	 "back_exit": true,
+	 "floor": Color(0.40,0.43,0.46), "wall": Color(0.70,0.72,0.75),
+	 "rim": Color(0.82,0.84,0.86), "outer": Color(0.28,0.30,0.33), "gold": Color(0.30,0.32,0.35),
+	 "x": Color(0.28,0.96,0.32), "over": Color(0.92,0.24,0.20), "ring": Color(0.45,0.48,0.51),
+	 "base": Color(0.34,0.36,0.39), "warm": Color(1.0,0.95,0.88), "cool": Color(0.72,0.86,1.0),
+	 "trait": "Cubo Hasbro", "desc": "Cuenco pequeno y cuatro salidas: los ataques sacan solos.",
+	 "grip": 1.05, "wear": 1.02, "dash": 1.10, "bounce": 1.08},
+	# 14 - BX-32 Wide Xtreme: 60x46 cm, el estadio mas grande de la linea.
+	{"name": "Wide Xtreme (BX-32)", "shape": "ellipse",
+	 "battle_x": 3.64, "battle_z": 2.66, "outer_x": 4.20, "outer_z": 3.22,
+	 "wall_height": 0.44, "wall_thickness": 0.20, "bowl_depth": 0.09,
+	 "rim_edge_height": 0.54, "lane_inner_radius": 1.47, "asymmetry": 0.05,
+	 "over_zone_cm": 12.0, "xtreme_zone_cm": 19.0, "over_angle": 0.82,
+	 "floor": Color(0.42,0.45,0.48), "wall": Color(0.72,0.74,0.77),
+	 "rim": Color(0.84,0.86,0.88), "outer": Color(0.30,0.32,0.35), "gold": Color(0.30,0.32,0.35),
+	 "x": Color(0.26,1.0,0.30), "over": Color(0.14,0.74,0.24), "ring": Color(0.46,0.49,0.52),
+	 "base": Color(0.36,0.38,0.41), "warm": Color(1.0,0.96,0.90), "cool": Color(0.72,0.86,1.0),
+	 "trait": "Pista ancha", "desc": "Suelo largo de 60 cm: caben tres y el giro dura mas.",
+	 "grip": 1.01, "wear": 0.96, "dash": 1.03, "bounce": 1.0},
 ]
 
 @export var theme: int = 0
@@ -198,6 +228,11 @@ const OVER_CENTER_ANGLE := 0.95
 var xtreme_gap: Array = []
 var over_right_gap: Array = []
 var over_left_gap: Array = []
+var back_gap: Array = []
+## R35: largo real de las salidas y angulo de las Over (por tema).
+var over_zone_len: float = OVER_ZONE_LENGTH
+var xtreme_zone_len: float = XTREEME_ZONE_LENGTH
+var over_center_angle: float = OVER_CENTER_ANGLE
 
 ## Tema activo (paleta + rasgos fisicos del estadio).
 func get_theme() -> Dictionary:
@@ -208,11 +243,18 @@ func _ready() -> void:
 	_apply_preset()
 	wall_radius = battle_radius + wall_thickness * 0.5
 	var zone_k := GameConfig.ARENA_SCALE
-	xtreme_half_angle = 0.5 * XTREEME_ZONE_LENGTH * zone_k / wall_radius
-	over_half_angle = 0.5 * OVER_ZONE_LENGTH * zone_k / wall_radius
+	# R35: medidas reales de cada estadio (cm) -> unidades del juego.
+	var th := get_theme()
+	over_zone_len = float(th.get("over_zone_cm", 12.0)) * zone_k / 10.0
+	xtreme_zone_len = float(th.get("xtreme_zone_cm", 19.0)) * zone_k / 10.0
+	over_center_angle = float(th.get("over_angle", OVER_CENTER_ANGLE))
+	xtreme_half_angle = 0.5 * xtreme_zone_len / wall_radius
+	over_half_angle = 0.5 * over_zone_len / wall_radius
 	xtreme_gap = [-xtreme_half_angle, xtreme_half_angle]
-	over_right_gap = [OVER_CENTER_ANGLE - over_half_angle, OVER_CENTER_ANGLE + over_half_angle]
-	over_left_gap = [-OVER_CENTER_ANGLE - over_half_angle, -OVER_CENTER_ANGLE + over_half_angle]
+	over_right_gap = [over_center_angle - over_half_angle, over_center_angle + over_half_angle]
+	over_left_gap = [-over_center_angle - over_half_angle, -over_center_angle + over_half_angle]
+	# Cuarta salida (Beystadium de Hasbro): zona de knockout al otro lado.
+	back_gap = [PI - over_half_angle, -PI + over_half_angle] if bool(th.get("back_exit", false)) else []
 
 	_build_base()
 	_build_center_mark()
@@ -544,7 +586,7 @@ func _build_walls() -> void:
 		var t := p1 - p0
 		var length := maxf(t.length(), 0.04)
 		var yaw := atan2(t.x, t.y)
-		var gap := _in_gap(a, xtreme_gap) or _in_gap(a, over_right_gap) or _in_gap(a, over_left_gap)
+		var gap := _in_gap(a, xtreme_gap) or _in_gap(a, over_right_gap) or _in_gap(a, over_left_gap) or _in_gap(a, back_gap)
 		var rim := rim_height(cos(a), sin(a))
 		var h := 0.04 if gap else wall_height
 		var base_y := (rim - 0.02) if gap else (rim - 0.12)
@@ -708,9 +750,11 @@ func _build_pocket_markers() -> void:
 	var markers := Node3D.new()
 	markers.name = "ZoneMarkers"
 	add_child(markers)
-	_zone_marker(markers, 0.25, XTREEME_ZONE_LENGTH * GameConfig.ARENA_SCALE, _mat_xtreme(), 0.0, "XTREEME")
-	_zone_marker(markers, 0.20, OVER_ZONE_LENGTH * GameConfig.ARENA_SCALE, _mat_over(), OVER_CENTER_ANGLE, "OVER")
-	_zone_marker(markers, 0.20, OVER_ZONE_LENGTH * GameConfig.ARENA_SCALE, _mat_over(), -OVER_CENTER_ANGLE, "OVER")
+	_zone_marker(markers, 0.25, xtreme_zone_len, _mat_xtreme(), 0.0, "XTREEME")
+	_zone_marker(markers, 0.20, over_zone_len, _mat_over(), over_center_angle, "OVER")
+	_zone_marker(markers, 0.20, over_zone_len, _mat_over(), -over_center_angle, "OVER")
+	if back_gap.size() >= 2:
+		_zone_marker(markers, 0.20, over_zone_len, _mat_over(), PI, "OVER")
 
 func _zone_marker(parent: Node, radial_size: float, tangential_size: float, mat: Material, angle: float, finish: String) -> void:
 	var center_radius := wall_center_radius(angle) + 0.12
@@ -733,7 +777,7 @@ func get_zone_at(x: float, z: float) -> int:
 	var a := wrapf(theta, -PI, PI)
 	if _in_gap(a, xtreme_gap):
 		return Zone.XTREEME
-	if _in_gap(a, over_right_gap) or _in_gap(a, over_left_gap):
+	if _in_gap(a, over_right_gap) or _in_gap(a, over_left_gap) or _in_gap(a, back_gap):
 		return Zone.OVER
 	# Anywhere else outside the bowl is out of the arena (cleared the wall):
 	# no dead spots between the exits.
@@ -743,7 +787,12 @@ func _in_gap(a: float, gap: Array) -> bool:
 	if gap.size() < 2:
 		return false
 	var angle := wrapf(a, -PI, PI)
-	return angle >= float(gap[0]) and angle <= float(gap[1])
+	var lo := float(gap[0])
+	var hi := float(gap[1])
+	if lo > hi:
+		# R35: hueco que cruza +-PI (la cuarta salida del Beystadium).
+		return angle >= lo or angle <= hi
+	return angle >= lo and angle <= hi
 
 func _palette() -> Dictionary:
 	return THEMES[clampi(theme, 0, THEMES.size() - 1)]

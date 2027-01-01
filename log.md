@@ -1,5 +1,9 @@
 ## 2027-01-01 - R24: miniaturas de estadio en el menu principal
 
+## 2027-01-02 - R35: salidas reales por estadio; Beystadium (Hasbro) y Wide Xtreme BX-32
+
+- over/xtreme zone cm por tema, cuarta salida en el Beystadium, two new themes (15 total). Suite 52/52.
+
 ## 2027-01-02 - R34: fuera blades inventadas; estadios blancos con X-Line verde (BX-10 real)
 
 - 8 blades `proc://` eliminadas -> 16 blades con GLB real. Paleta del estadio oficial segun el BX-10 (blanco + Xtreme Line verde) y por defecto plastico claro. Suite 52/52.

@@ -26,7 +26,7 @@ func _process(_delta: float) -> bool:
 	f += 1
 	if f == 2:
 		var t: Dictionary = StadiumDefs.THEMES[7]
-		chk(StadiumDefs.THEMES.size() == 13, "H_COUNT")
+		chk(StadiumDefs.THEMES.size() == 15, "H_COUNT")
 		chk(inst.shape_kind == str(t["shape"]), "H_SHAPE")
 		chk(inst.is_hyperion, "H_FLAG")
 		chk(absf(float(inst.boundary_radius(0.0)) - float(t["battle_x"]) * GameConfig.ARENA_SCALE) < 0.02, "H_X")
