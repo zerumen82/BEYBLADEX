@@ -44,7 +44,8 @@ func _process(_delta: float) -> bool:
 		main.p1_select.selected = 3  # Knight Shield 3-80 N (def 55, 3T, recoil 0.2)
 		main.p2_select.selected = 1  # Drake Brave G 4-70 I (def 24, 4T, recoil 0.75)
 		main._apply_models()
-		unit_ok = unit_ok and main.p1.burst_resistance > 80.0 and main.p1.burst_resistance < 100.0
+		# R28: la resistencia global se escala 0,85 (antes 88, ahora ~75).
+		unit_ok = unit_ok and main.p1.burst_resistance > 65.0 and main.p1.burst_resistance < 85.0
 		unit_ok = unit_ok and main.p1.burst_resistance > main.p2.burst_resistance + 8.0
 		unit_ok = unit_ok and main.p2.physics_material_override.bounce > main.p1.physics_material_override.bounce + 0.15
 		unit_ok = unit_ok and main.p1.recoil < 0.3 and main.p2.recoil > 0.7

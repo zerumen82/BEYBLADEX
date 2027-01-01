@@ -28,6 +28,9 @@ var _focus: Vector3 = Vector3.ZERO
 var _focus_target: Vector3 = Vector3.ZERO
 var _setup_mode: bool = true
 var _stadium_scale: float = 1.0
+## R28: empujon de acercamiento en los golpes fuertes (se desvanece solo).
+var _punch: float = 0.0
+const PUNCH_DECAY := 3.4
 const BASE_FOOTPRINT := 4.306856
 
 @onready var _camera: Camera3D = $Camera3D
@@ -70,6 +73,15 @@ func set_preset(name: String) -> void:
 
 ## Punto al que mira la cámara (centro del combate). Se limita el
 ## desplazamiento para que el estadio nunca se salga del encuadre.
+## R28: acercamiento breve tras un impacto fuerte. `amount` es la fraccion de
+## distancia que se recorta (0,06 = 6 %).
+func punch(amount: float) -> void:
+	_punch = maxf(_punch, clampf(amount, 0.0, 0.30))
+
+func _decay_punch(delta: float) -> void:
+	if _punch > 0.0:
+		_punch = maxf(0.0, _punch - PUNCH_DECAY * _punch * delta - 0.0005)
+
 func set_focus(point: Vector3) -> void:
 	var flat := Vector3(point.x, 0.0, point.z)
 	if flat.length() > AUTO_MAX_FOCUS:
@@ -99,6 +111,7 @@ func reset_focus() -> void:
 	_apply_transform()
 
 func _process(delta: float) -> void:
+	_decay_punch(delta)
 	if mode != "auto":
 		if _focus != _focus_target:
 			_focus = _focus.lerp(_focus_target, clampf(delta * 1.8, 0.0, 1.0))
@@ -159,4 +172,4 @@ func _apply_transform() -> void:
 	position = _focus
 	rotation = Vector3(_pitch, _yaw, 0.0)
 	if _camera:
-		_camera.position = Vector3(0.0, 0.0, _distance)
+		_camera.position = Vector3(0.0, 0.0, _distance * (1.0 - _punch))

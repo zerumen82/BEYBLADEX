@@ -1,5 +1,13 @@
 ## 2027-01-01 - R24: miniaturas de estadio en el menu principal
 
+## 2027-01-02 - R28/R28b: mezcla de finales, avisos y lanzar con el mando
+
+- `beyblade.gd`: `BURST_RESIST_SCALE := 0.85`. Medido con `diag_finish_mix`: SPIN 87 % -> 56 %, BURST 7,7 % -> 38,5 %.
+- `main.gd`: aviso «ULTIMA VUELTA» (20 % de giro, una vez por ronda), camara lenta de 0,45 s al decidirse con BURST/OVER/XTREEME y `ui_delta` real para la espera del resultado.
+- `camera_rig.gd`: `punch()` (empujon en golpes fuertes y en el final) con decaimiento.
+- `main.gd::_pad_launch`: en READY el mando lanza con A/X/Start (antes solo el gatillo, que el DragonRise no reporta siempre).
+- Tests nuevos `finish_feedback_test.gd` y `pad_launch_test.gd`. Suite **50/50**.
+
 ## 2027-01-02 - R25/R26: 13 estadios y 24 blades
 
 - Estadios 8-12: `pentagon`, `hexagon`, `box`, `star` (5 lobulos) y `cross` (4 brazos) en `stadium.gd::boundary_radius`; temas Pentagono Sello, Hexagono Prisma, Caja Fuerte, Estrella Nova y Cruz Grieta.

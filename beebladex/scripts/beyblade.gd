@@ -161,6 +161,11 @@ const FIRST_HIT_STRONG_SPEED := 6.0
 ## Share of its own strike a blade eats back through recoil.
 const RECOIL_SELF_SHARE := 0.30
 ## Base burst resistance by defense stat (0..100).
+## R28: escala global de la resistencia a BURST. Medido con
+## tests/diag_mix_sweep.gd sobre 24 blades x 13 pistas: con 1,00 la ronda
+## acababa en SPIN el 88 % de las veces (BURST 8 %); con 0,85 baja a ~63 %
+## (BURST 23 %, salidas 13 %).
+const BURST_RESIST_SCALE := 0.85
 const BURST_RESIST_LOW := 60.0
 const BURST_RESIST_HIGH := 140.0
 
@@ -528,7 +533,7 @@ func apply_stats(atk: float, def: float, sta: float, ratchet: int = 4) -> void:
 	contact_damage_scale = lerpf(2.8, 4.2, a)
 	launch_speed_mult = lerpf(0.90, 1.10, a)
 	# Defense now matters: a full 60..140 burst resistance range.
-	burst_resistance = lerpf(BURST_RESIST_LOW, BURST_RESIST_HIGH, d)
+	burst_resistance = lerpf(BURST_RESIST_LOW, BURST_RESIST_HIGH, d) * BURST_RESIST_SCALE
 	spin_decay = lerpf(18.0, 4.0, s)
 	apply_ratchet(ratchet)
 
@@ -555,7 +560,7 @@ func apply_stadium(grip: float, wear: float, dash: float, bounce: float) -> void
 func reset_stats() -> void:
 	contact_damage_scale = BASE_CONTACT_DAMAGE
 	launch_speed_mult = 1.0
-	burst_resistance = BASE_BURST_RESISTANCE
+	burst_resistance = BASE_BURST_RESISTANCE * BURST_RESIST_SCALE
 	spin_decay = BASE_SPIN_DECAY
 	ratchet_teeth = 4
 	spin_direction = 1.0

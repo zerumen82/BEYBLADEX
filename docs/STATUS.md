@@ -2,6 +2,12 @@
 
 Fecha: 2026-12-31
 
+## 2027-01-02 · R28b · el mando lanza con un boton (2P mando + teclado)
+
+- **Sintoma:** en 2P con un jugador al mando (DragonRise) y otro al teclado la ronda no arrancaba: el mando solo podia cargar con el gatillo, y si el HID no lo reporta el jugador nunca queda listo.
+- `main.gd::_pad_launch(player)`: en `READY` los botones A/X/Start lanzan para ESE jugador (potencia 2,5), igual que Espacio (P1) y Enter (P2) en teclado; en 1P equivale a `_quick_launch()`. Avisos de estado actualizados.
+- Test nuevo `pad_launch_test.gd`: 1P con A, 2P modo 1 (mando P1 + teclado P2) hasta BATTLE, marcador 0/2 tras el burst de P1 y segunda ronda que vuelve a lanzar. Suite **50/50**.
+
 ## 2027-01-02 · R26 · siete blades nuevas (17 -> 24) y catalogo verificado
 
 - `scripts/proc_blade.gd`: la constructora pasa a tabla (`STYLES`) con 8 estilos: lobulos 2-8, giro del aspa, dientes del trinquete (6-14) y punta (bola B/all N/aguja HN/tronco T/plana F). `build(kind)` sirve cualquier estilo y `kinds()` lista todos.
@@ -16,6 +22,15 @@ Fecha: 2026-12-31
 - `main.gd`: la lista de estadios usa `add_icon_item` con la miniatura a 36 px; junto al selector hay un `StadiumThumb` de 46 px que cambia al elegir y al pasar por la lista (`_apply_stadium_thumb`), con vuelta al elegido al cerrar.
 - Encaje: `footprint_radius()` es la diagonal de la base, no el semiejer; con el se recortaba el muro. El encuadre usa `max(outer_x, outer_z) * 2.16`.
 - Test nuevo `stadium_thumbs_test.gd` (existencia y tamano de los PNG, iconos, vista previa, hover y vuelta). Suite **47/47**.
+
+## 2027-01-02 · R28 · mezcla de finales y avisos de combate
+
+- **Medido antes** (`tests/diag_finish_mix.gd`, 39 rondas 1P vs CPU con 24 blades y 13 pistas): SPIN 87,2 %, BURST 7,7 %, XTREEME 5,1 %, 22,8 s de media. OVER no salia nunca.
+- **Barrido** (`tests/diag_mix_sweep.gd`): escalar la resistencia a BURST x0,90 da 20 % de BURST, x0,85 un 23-38 %, x0,75 un 46 %, x0,60 un 50 % y x0,50 un 77 %. Acortar `zone_settle_time` a 0,55 s solo añade ~4 % de OVER (nunca mas de 1 de cada 26), asi que se deja en 1,2 s.
+- **Aplicado:** `BURST_RESIST_SCALE := 0,85` en `beyblade.gd::apply_stats`/`reset_stats`. Repetido el diagnostico: **SPIN 56,4 %, BURST 38,5 %, XTREEME 5,1 %**, media 21,3 s. `recoil_burst_test` ajusta su rango absoluto (65-85).
+- **Aviso «ULTIMA VUELTA»:** `last_spin_label` en el HUD, la primera vez que cada trompo baja del 20 % de giro, con el color de su jugador; se anuncia una vez por ronda y se oculta a los 1,7 s.
+- **Camara:** `camera_rig.punch(amount)` recorta la distancia un 9 % en los golpes fuertes y un 12 % al decidirse la ronda, y se desvanece solo (`PUNCH_DECAY`). Al decidirse con BURST/OVER/XTREEME se aplica camara lenta real (`SLOWMO_SCALE 0,35` durante 0,45 s de reloj real); los contadores de interfaz usan tiempo real para que la espera del resultado no se alargue.
+- Test nuevo `finish_feedback_test.gd` (aviso, una sola vez, caducidad, empujon de camara y su decaimiento, camara lenta y su vuelta a 1x, reinicio limpio). Suite **50/50**.
 
 ## 2027-01-02 · R25 · seis estadios nuevos (7 -> 13)
 

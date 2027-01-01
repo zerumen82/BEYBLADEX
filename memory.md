@@ -1,5 +1,12 @@
 # BEYBLADEX - Bitácora (memory)
 
+## 2027-01-02 - R28/R28b (finales, feedback y mando)
+
+- `Environment.time_scale` para la camara lenta: los temporizadores de interfaz (`_result_wait`, aviso) deben usar `ui_delta = _delta / max(time_scale, 0.05)` o `result_flow_test` cae («ronda colgada tras BURST auto»).
+- **OJO:** declarar `ui_delta` al principio de `_process`; si se declara despues del primer uso el script ni compila y los tests no avisan (solo silencio).
+- El mando no tenia forma de lanzar sin gatillo: `_pad_launch` en READY con A/X/Start. Los tests de Select (`PAD_SELECT_EXITS_*`) siguen pasando porque no se toco.
+- Barrido: `diag_mix_sweep.gd` escala `burst_resistance` y `zone_settle_time` por ronda; 26-30 rondas por combinacion.
+
 ## 2027-01-02 - R25/R26 (13 estadios, 24 blades)
 
 - **OJO (poligonos):** un triangulo regular con apotema = `battle_half_x` tiene el vertice al doble de distancia y se sale de la base; se cambio por pentagono (vertice a 1,24x). Si se anade otro poligono, comprobar `max(boundary_radius)` contra `outer_x`.

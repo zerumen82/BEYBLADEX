@@ -302,6 +302,11 @@ var score_root: Control = null
 var battle_meter: Control = null
 var impact_notice: Label = null
 var _impact_notice_timer := 0.0
+## R28: aviso «ultima vuelta» y camara lenta del golpe decisivo.
+var last_spin_label: Label = null
+var _last_spin_timer := 0.0
+var _last_spin_announced: Array[bool] = [false, false]
+var _slowmo_until_ms: int = 0
 var score_canvas: Control = null
 var score_p1_name: Label = null
 var score_p2_name: Label = null
@@ -394,6 +399,11 @@ var menu_row: int = 0
 ## R22: salir al menú pide confirmación (evita perder la ronda con una tecla
 ## pulsada de más). _exit_arm_t > 0 = esperando el segundo R/Esc.
 const EXIT_ARM_SECONDS := 2.0
+## R28: camara lenta al decidirse la ronda (0,35x durante 0,45 s reales).
+const SLOWMO_SCALE := 0.35
+const SLOWMO_MS := 450
+const LAST_SPIN_NOTICE_SECONDS := 1.7
+const CAM_PUNCH_HEAVY := 0.09
 var _exit_arm_t: float = 0.0
 ## R23: el avance de la pantalla de resultado es un contador de segundos que
 ## corre en _process, no una corrutina con await. Con await, si la espera se
@@ -1622,6 +1632,8 @@ func _on_bey_hit(_bey: Node, impact_speed: float) -> void:
 	var heavy := speed >= GameConfig.IMPACT_HEAVY_THRESHOLD
 	var t := clampf(speed / 12.0, 0.0, 1.0)
 	var jitter := _audio_rng.randf_range(0.94, 1.06)
+	if heavy and camera_rig != null and camera_rig.has_method("punch"):
+		camera_rig.punch(CAM_PUNCH_HEAVY * lerpf(0.7, 1.0, t))
 	if heavy:
 		play_sfx("hit_heavy", lerpf(-3.0, 2.0, t), jitter)
 	else:
@@ -1850,6 +1862,19 @@ func _build_scoreboard() -> void:
 	impact_notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	impact_notice.visible = false
 	hud.add_child(impact_notice)
+	last_spin_label = Label.new()
+	last_spin_label.name = "LastSpinNotice"
+	last_spin_label.anchor_left = 0.0
+	last_spin_label.anchor_right = 1.0
+	last_spin_label.offset_top = 132.0
+	last_spin_label.offset_bottom = 174.0
+	last_spin_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	last_spin_label.add_theme_font_size_override("font_size", 30)
+	last_spin_label.add_theme_constant_override("outline_size", 6)
+	last_spin_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	last_spin_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	last_spin_label.visible = false
+	hud.add_child(last_spin_label)
 	var old_panel := get_node_or_null("UI/HUD/ScorePanel") as Control
 	if old_panel != null:
 		old_panel.visible = false
@@ -2340,6 +2365,7 @@ func _request_exit_to_menu() -> void:
 		return
 	if _exit_arm_t > 0.0:
 		play_sfx("ui_tick", -2.0, 0.9)
+		_end_slowmo()
 		_reset_match()
 		return
 	_exit_arm_t = EXIT_ARM_SECONDS
@@ -2384,6 +2410,11 @@ func _reset_battle() -> void:
 	_impact_notice_timer = 0.0
 	if impact_notice != null:
 		impact_notice.visible = false
+	_last_spin_timer = 0.0
+	_last_spin_announced = [false, false]
+	if last_spin_label != null:
+		last_spin_label.visible = false
+	_end_slowmo()
 	_stop_melody()
 	$UI/Panel.visible = true
 	_countdown_running = false
@@ -2467,10 +2498,10 @@ func _update_status() -> void:
 		State.READY_P1:
 			if mode_select.selected == 1:
 				status_label.text = "2P: P1 mantén ← y P2 mantén →; soltad para el 3-2-1"
-				_set_hint("Mantén y suelta el gatillo · Compartido: P1 izquierdo / P2 derecho · Teclado: ← / →")
+				_set_hint("Teclado ← / → o gatillo · Mando: A lanza · Compartido: P1 izq. / P2 der.")
 			else:
 				status_label.text = "P1: mantén ← para cargar y suelta para el 3-2-1"
-				_set_hint("Mantén y suelta ← o el gatillo · ↑↓ apunta · Espacio: rápido")
+				_set_hint("Mantén y suelta ← o el gatillo · ↑↓ apunta · Espacio o A: rápido")
 			$UI/HUD/ChargeBar.value = 0.0
 			_refresh_charge_status()
 		State.READY_P2:
@@ -2479,7 +2510,7 @@ func _update_status() -> void:
 				_set_hint("Esperando a la CPU… · C cámara · M sonido · R = menú")
 			else:
 				status_label.text = "P2: mantén → para cargar y suelta para el 3-2-1"
-				_set_hint("P2: → cargar · W/S ángulo (±%d°) · Espacio = lanzar rápido · R = menú" % int(_aim_max_deg()))
+				_set_hint("P2: → cargar · W/S ángulo (±%d°) · Enter = lanzar rápido · R = menú" % int(_aim_max_deg()))
 			$UI/HUD/ChargeBar.value = 0.0
 			_refresh_charge_status()
 		State.LAUNCH:
@@ -2629,11 +2660,50 @@ func _update_hud() -> void:
 	if battle_meter != null:
 		battle_meter.set_values(1, p1.get_spin_ratio(), p1.burst_meter / maxf(p1.burst_resistance, 0.001), p1_boost_cd, p1.launched and not p1.out_of_play)
 		battle_meter.set_values(2, p2.get_spin_ratio(), p2.burst_meter / maxf(p2.burst_resistance, 0.001), p2_boost_cd, p2.launched and not p2.out_of_play)
+	_update_last_spin_notice()
 	if p1_luck_label != null:
 		p1_luck_label.text = _luck_line(p1, 1)
 	if p2_luck_label != null:
 		p2_luck_label.text = _luck_line(p2, 2)
 	_update_boost_meters()
+
+## R28: «ULTIMA VUELTA» la primera vez que un trompo baja del 20 % de giro.
+func _update_last_spin_notice() -> void:
+	if state != State.BATTLE or last_spin_label == null:
+		return
+	var ratios: Array[float] = [p1.get_spin_ratio(), p2.get_spin_ratio()]
+	for i in 2:
+		if _last_spin_announced[i]:
+			continue
+		var bey: Node = p1 if i == 0 else p2
+		if not bey.launched or bey.out_of_play:
+			continue
+		if ratios[i] > GameConfig.LOW_SPIN_WARNING:
+			continue
+		_last_spin_announced[i] = true
+		last_spin_label.text = "¡ÚLTIMA VUELTA, P%d!" % (i + 1)
+		last_spin_label.add_theme_color_override("font_color", Color(0.35, 0.88, 1.0) if i == 0 else Color(1.0, 0.62, 0.20))
+		# Por delante del marcador: si no, el panel central lo tapa.
+		last_spin_label.move_to_front()
+		last_spin_label.visible = true
+		_last_spin_timer = LAST_SPIN_NOTICE_SECONDS
+		play_sfx("ui_tick", 0.0, 0.8)
+		break
+
+## R28: camara lenta del golpe decisivo. Usa reloj real: no depende del
+## time_scale ni del paso de fisica.
+func start_slowmo() -> void:
+	Engine.time_scale = SLOWMO_SCALE
+	_slowmo_until_ms = Time.get_ticks_msec() + SLOWMO_MS
+
+func _end_slowmo() -> void:
+	_slowmo_until_ms = 0
+	if Engine.time_scale != 1.0:
+		Engine.time_scale = 1.0
+
+func _update_slowmo() -> void:
+	if _slowmo_until_ms > 0 and Time.get_ticks_msec() >= _slowmo_until_ms:
+		_end_slowmo()
 
 func _luck_line(bey: Node, player: int) -> String:
 	var sel: int = p1_select.selected if player == 1 else _rival_index()
@@ -2929,6 +2999,29 @@ func _maybe_start_countdown() -> void:
 		_set_cpu_launch_values()
 		_start_countdown()
 
+## R28b: lanzamiento con un boton del mando para ESE jugador (2P). En 1P
+## equivale al lanzamiento rapido.
+func _pad_launch(player: int) -> void:
+	if state != State.READY_P1 and state != State.READY_P2:
+		return
+	if mode_select == null or mode_select.selected == 0:
+		_quick_launch()
+		return
+	if player != 1 and player != 2:
+		player = 1
+	if player == 1:
+		p1_power = START_POWER
+		p1_ready = true
+		p1_charging = false
+	else:
+		p2_power = START_POWER
+		p2_ready = true
+		p2_charging = false
+	_update_status()
+	_update_launcher()
+	_update_arrow()
+	_maybe_start_countdown()
+
 func _quick_launch() -> void:
 	if state != State.READY_P1 and state != State.READY_P2:
 		return
@@ -3149,6 +3242,13 @@ func _handle_gamepad_button(pad: int, button: int, pressed: bool) -> void:
 	if not pressed:
 		return
 	var player := _gamepad_player_for_pad(pad)
+	# R28b: en READY el mando tambien lanza con un boton (A/X/Start), igual que
+	# el teclado con Espacio/Enter. Antes solo valia el gatillo y, si el HID no
+	# lo reportaba (DragonRise), la ronda se quedaba esperando para siempre.
+	if state == State.READY_P1 or state == State.READY_P2:
+		if button == GamepadInput.BTN_A or button == GamepadInput.BTN_X or button == GamepadInput.BTN_START:
+			_pad_launch(player if player > 0 else 1)
+			return
 	if state == State.BATTLE and (button == GamepadInput.BTN_LB or button == GamepadInput.BTN_RB):
 		if player == 0 or (player > 0 and button == GamepadInput.BTN_LB):
 			_try_guard((1 if button == GamepadInput.BTN_LB else 2) if player == 0 else player)
@@ -3368,10 +3468,20 @@ func _gamepad_held(delta: float) -> void:
 		_gamepad_charge_held()
 		_gamepad_aim_held(delta)
 func _process(_delta: float) -> void:
+	# La camara lenta no debe alargar la espera del resultado ni el aviso:
+	# los temporizadores de interfaz van con tiempo real.
+	_update_slowmo()
+	var ui_delta: float = _delta
+	if _slowmo_until_ms > 0:
+		ui_delta = _delta / maxf(Engine.time_scale, 0.05)
 	if _impact_notice_timer > 0.0:
 		_impact_notice_timer = maxf(0.0, _impact_notice_timer - _delta)
 		if _impact_notice_timer == 0.0 and impact_notice != null:
 			impact_notice.visible = false
+	if _last_spin_timer > 0.0:
+		_last_spin_timer = maxf(0.0, _last_spin_timer - ui_delta)
+		if _last_spin_timer == 0.0 and last_spin_label != null:
+			last_spin_label.visible = false
 	if _guard_hint_timer > 0.0:
 		_guard_hint_timer = maxf(0.0, _guard_hint_timer - _delta)
 		if _guard_hint_timer == 0.0 and state == State.BATTLE:
@@ -3395,7 +3505,7 @@ func _process(_delta: float) -> void:
 			# Vigilante: un resultado sin espera armada no puede quedarse colgado.
 			_result_wait = 2.5
 		else:
-			_result_wait -= _delta
+			_result_wait -= ui_delta
 			if _result_wait <= 0.0:
 				_result_wait = -1.0
 				if _result_pending_sudden and sudden_death_restart:
@@ -3477,6 +3587,10 @@ func _end_battle(result: Dictionary, fallback: String) -> void:
 	var winner := str(result.get("winner", ""))
 	var finish := str(result.get("finish", ""))
 	var points := int(result.get("points", 0))
+	if finish in ["BURST", "OVER", "XTREEME"]:
+		start_slowmo()
+	if camera_rig != null and camera_rig.has_method("punch"):
+		camera_rig.punch(0.12)
 	var text := ""
 	var is_draw := str(result.get("result", "")) == "DRAW"
 	var p1_spin: float = p1.get_spin_speed() if p1 != null else 0.0
