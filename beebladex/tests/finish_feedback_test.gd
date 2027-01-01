@@ -35,10 +35,9 @@ func _process(_delta: float) -> bool:
 			if main.state == main.State.BATTLE and f > 5:
 				chk(main.last_spin_label != null, "L_NOTICE_NODE")
 				chk(not main.last_spin_label.visible, "L_NOTICE_HIDDEN")
-				# Giro de P1 por debajo del 20 % -> aviso.
-				main.p1.desired_spin = 0.0
-				main.p1.angular_velocity = Vector3.ZERO
-				main.p1.linear_velocity = Vector3.ZERO
+				# Giro de P1 al 15 % del nominal -> aviso, sin terminar la ronda.
+				main.p1.desired_spin = signf(main.p1.desired_spin) * 0.15 * main.p1.spin_speed
+				main.p1.spin_decay = 0.0
 				step = 2
 				f = 0
 		2:

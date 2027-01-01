@@ -1,5 +1,10 @@
 ## 2027-01-01 - R24: miniaturas de estadio en el menu principal
 
+## 2027-01-02 - R28b: comprobacion del marcador 2P y aviso al entrar en RESULT
+
+- Partida 2P real (mando + teclado): P1 4-0 y PARTIDA GANADA, marcador correcto; matriz de los cinco finales correcta.
+- `_end_battle` oculta el aviso «ULTIMA VUELTA» (se solapaba con el retrato). Test ajustado.
+
 ## 2027-01-02 - R28/R28b: mezcla de finales, avisos y lanzar con el mando
 
 - `beyblade.gd`: `BURST_RESIST_SCALE := 0.85`. Medido con `diag_finish_mix`: SPIN 87 % -> 56 %, BURST 7,7 % -> 38,5 %.

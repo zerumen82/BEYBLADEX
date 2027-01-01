@@ -6,7 +6,9 @@ Fecha: 2026-12-31
 
 - **Sintoma:** en 2P con un jugador al mando (DragonRise) y otro al teclado la ronda no arrancaba: el mando solo podia cargar con el gatillo, y si el HID no lo reporta el jugador nunca queda listo.
 - `main.gd::_pad_launch(player)`: en `READY` los botones A/X/Start lanzan para ESE jugador (potencia 2,5), igual que Espacio (P1) y Enter (P2) en teclado; en 1P equivale a `_quick_launch()`. Avisos de estado actualizados.
-- Test nuevo `pad_launch_test.gd`: 1P con A, 2P modo 1 (mando P1 + teclado P2) hasta BATTLE, marcador 0/2 tras el burst de P1 y segunda ronda que vuelve a lanzar. Suite **50/50**.
+- Test nuevo `pad_launch_test.gd`: 1P con A, 2P modo 1 (mando P1 + teclado P2) hasta BATTLE, marcador 0/2 tras el burst de P1 y segunda ronda que vuelve a lanzar.
+- **Marcador en 2P verificado** con partida real (mando inyectado + teclado, `diag_2p_match`): P1 4-0 en spin finish, «PARTIDA GANADA» y reinicio a 0-0; matriz de los cinco finales (burst de cada uno, spin de cada uno y over) acierta siempre el jugador. Captura de comprobación con P2 ganando: ala izquierda cian 0, ala derecha naranja 1.
+- El aviso «ULTIMA VUELTA» se oculta al entrar en RESULT (antes se solapaba con el retrato del ganador); `finish_feedback_test` reduce el giro al 15 % con `spin_decay = 0` en vez de a 0, que terminaba la ronda al instante. Suite **50/50**.
 
 ## 2027-01-02 · R26 · siete blades nuevas (17 -> 24) y catalogo verificado
 

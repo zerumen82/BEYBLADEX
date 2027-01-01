@@ -3582,6 +3582,10 @@ func _end_battle(result: Dictionary, fallback: String) -> void:
 	_result_wait = -1.0
 	_result_pending_sudden = false
 	_result_id += 1
+	# El aviso de ultima vuelta no debe taparse con el retrato del ganador.
+	_last_spin_timer = 0.0
+	if last_spin_label != null:
+		last_spin_label.visible = false
 	_update_ui_screen()
 	_refresh_menu_chip()
 	var winner := str(result.get("winner", ""))
