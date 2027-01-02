@@ -15,6 +15,13 @@ Fecha: 2026-12-31
 
 
 
+
+## 2027-01-02 · R42 · cámara viva (punto 5): se acerca al choque, se aleja al orbitar
+
+- `camera_rig.gd`: `@export var dynamic_zoom := 0.22` y `set_battle_energy(k)` (0 = lejos, 1 = pegados). En modo auto la distancia objetivo multiplica por `1 - dynamic_zoom * energy`, asi que el acercamiento entra y sale suave (el propio `lerp` del rig lo amortigua).
+- `main.gd`: cada fotograma en BATTLE calcula la separacion entre P1 y P2 y alimenta `set_battle_energy(1 - smoothstep(0.30, 2.20, sep))`; fuera de combate la energia vuelve a cero.
+- Test nuevo **`tests/r42_camera_dynamic_test.gd`**. Suite **57/57**. Instalador reconstruido.
+
 ## 2027-01-02 · R41 · realismo de giro, impacto y aterrizaje
 
 - **Sombra de contacto** (`ContactShadow`): plano con degradado radial (textura generada en código) pegado al cuenco bajo cada trompo; sigue su X/Z, se encoge y se aclara con la altura (`1 - h*3`).

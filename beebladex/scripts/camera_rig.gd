@@ -31,6 +31,13 @@ var _stadium_scale: float = 1.0
 ## R28: empujon de acercamiento en los golpes fuertes (se desvanece solo).
 var _punch: float = 0.0
 const PUNCH_DECAY := 3.4
+## R42: cámara viva — se acerca cuando los trompos se buscan y se aleja
+## cuando orbitan separados. `_energy` 1 = pegados, 0 = lejos.
+@export_range(0.0, 0.6) var dynamic_zoom: float = 0.22
+var _energy: float = 0.0
+
+func set_battle_energy(k: float) -> void:
+	_energy = clampf(k, 0.0, 1.0)
 const BASE_FOOTPRINT := 4.306856
 
 @onready var _camera: Camera3D = $Camera3D
@@ -124,6 +131,8 @@ func _process(delta: float) -> void:
 	var target_dist := ((SETUP_DISTANCE if _setup_mode else AUTO_DISTANCE) + 0.10 * sin(_auto_t * 0.22)) * _stadium_scale
 	if not _setup_mode:
 		target_dist *= GameConfig.BATTLE_CAMERA_DISTANCE_FACTOR
+		# R42: zoom dinámico según lo cerca que estén los trompos.
+		target_dist *= 1.0 - dynamic_zoom * _energy
 	var ease := clampf(delta * 2.0, 0.0, 1.0)
 	_yaw = _base_yaw + deg_to_rad(2.4) * sin(_auto_t * 0.33)
 	_pitch = lerp(_pitch, target_pitch, ease)

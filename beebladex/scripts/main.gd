@@ -3837,6 +3837,13 @@ func _process(_delta: float) -> void:
 			camera_rig.set_focus(mid * 0.32)
 		else:
 			camera_rig.set_focus(Vector3.ZERO)
+	# R42: cámara viva — se acerca cuando los trompos se van a chocar.
+	if camera_rig != null and camera_rig.has_method("set_battle_energy"):
+		if state == State.BATTLE and p1 != null and p2 != null:
+			var sep: float = p1.global_position.distance_to(p2.global_position)
+			camera_rig.set_battle_energy(1.0 - smoothstep(0.30, 2.20, sep))
+		else:
+			camera_rig.set_battle_energy(0.0)
 	var in_ready: bool = state == State.READY_P1 or state == State.READY_P2
 	if in_ready and (p1_charging or p2_charging):
 		if p1_charging:

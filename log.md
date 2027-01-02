@@ -1,5 +1,9 @@
 ## 2027-01-01 - R24: miniaturas de estadio en el menu principal
 
+## 2027-01-02 - R42: camara viva (zoom dinamico al choque)
+
+- dynamic_zoom + set_battle_energy + main alimentando con la separacion. Suite 57/57.
+
 ## 2027-01-02 - R41: realismo (sombra, desenfoque de giro, chispas, polvo)
 
 - ContactShadow, SpinBlur, ImpactSparks, LandDust, bey_landed. Suite 56/56.
