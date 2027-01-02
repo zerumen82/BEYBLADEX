@@ -13,3 +13,9 @@ desktop.ini
 # Editor temp
 *.swp
 *~
+
+# Compilados del juego (export + instalador)
+build/
+tools/installer/bin/
+tools/installer/obj/
+tools/installer/out/

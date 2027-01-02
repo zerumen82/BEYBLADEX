@@ -10,6 +10,19 @@ Fecha: 2026-12-31
 
 
 
+
+## 2027-01-02 · R37 · export a Windows: `BeybladeX.exe` portable + instalador `BeybladeX-Setup.exe` con icono
+
+- **Plantillas de export oficiales instaladas** (Godot 4.8-stable, `%APPDATA%/Godot/export_templates/4.8.stable/`): antes faltaban y el export no era posible. Se bajaron 1,35 GB de `Godot_v4.8-stable_export_templates.tpz` y se extrajo solo el bloque de Windows x86_64.
+- **`beebladex/export_presets.cfg`**: preset «Windows Desktop» x86_64, `binary_format/embed_pck = true` (un unico exe), `exclude_filter = "tests/*, tools/*"`, `application/modify_resources = true` con `res://icon.ico`.
+- **rcedit** (`C:/Users/INdaHouse/tools/rcedit-x64.exe`) configurado en los ajustes del editor (`export/windows/rcedit`) para incrustar icono, version 1.0.0 y nombre del producto en el exe.
+- **Icono nuevo** (`beebladex/icon.ico` + `icon.png`, 512 px, generado por script Python/PIL): trompo de 3 alas metalicas, nucleo rojo con chip dorado y una **X blanca** en el centro, aro de giro cian y fondo azul oscuro con rayos. El proyecto pasa a usar `config/icon = "res://icon.png"` (antes el icono por defecto de Godot).
+- **Instalador propio** en `tools/installer/` (C# .NET 9, single-file self-contained 36 MB): el juego se incrusta comprimido con gzip (143 MB) al final del exe; al ejecutarlo lo extrae a `%LOCALAPPDATA%/Programs/BeybladeX/BeybladeX.exe`, crea accesos directos en el escritorio y en el menu Inicio, avisa con un cuadro de dialogo y lanza el juego. Acepta `/S` (silencioso) y `/NOLAUNCH`.
+  - Fallo corregido: el marcador final del payload tenia 7 bytes (`BXYPAY1`) y se comparaba contra 8; ahora `BXYPAY01`.
+- **Script reproducible**: `bash tools/installer/build.sh` (export + dotnet publish + incrustado).
+- Tamanos: `build/BeybladeX.exe` **271 MB** (portable, sin instalar), `build/BeybladeX-Setup.exe` **180 MB**. Probados los dos: arrancan con D3D12 en la RTX 3060 Ti y salen con codigo 0; el instalador se probo en silencio y dejo el juego instalado y los accesos directos creados.
+- `build/` y `tools/installer/{bin,obj,out}` quedan en `.gitignore` (no se versionan los binarios).
+
 ## 2027-01-02 · R36 · blade 17: Phoenix Wing 9-60 GF (real, modelada y horneada a .scn)
 
 - **Phoenix Wing 9-60 GF** anadida al catalogo (17 blades): tipo ATAQUE, 84/28/34, bit **GF** (Gear Flat, 12 dientes de Xtreme Line), trinquete 9, 38 g, suerte 62, truco `smash` "Vuelo Fenix" (17 %). Es el golpe mas fuerte del juego y paga con defensa y trinquete alto.

@@ -1,5 +1,10 @@
 ## 2027-01-01 - R24: miniaturas de estadio en el menu principal
 
+## 2027-01-02 - R37: export Windows + instalador con icono
+
+- Plantillas 4.8 instaladas, export_presets.cfg, rcedit, icono propio (PIL), instalador C# self-contained con payload gzip.
+- build/BeybladeX.exe 271 MB, build/BeybladeX-Setup.exe 180 MB. Probados los dos.
+
 ## 2027-01-02 - R36: Phoenix Wing 9-60 GF (blade 17, modelada y horneada a .scn)
 
 - Bit GF, 17 blades, miniatura 256x256. Suite 52/52.
