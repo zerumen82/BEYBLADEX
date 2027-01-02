@@ -1,5 +1,9 @@
 ## 2027-01-01 - R24: miniaturas de estadio en el menu principal
 
+## 2027-01-02 - R39: records persistentes (user://records.json)
+
+- BattleRecords + record_round en _end_battle + panel Acerca de con top de blades. Suite 54/54.
+
 ## 2027-01-02 - R38: menu Acerca de + desinstalador registrado
 
 - Fila about (8 filas), panel con version y creditos; Uninstall.exe y clave HKCU Uninstall. Suite 53/53.

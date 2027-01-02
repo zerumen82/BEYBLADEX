@@ -434,6 +434,7 @@ func _ready() -> void:
 	_build_difficulty_option()
 	_build_input_option()
 	_build_about_option()
+	_load_records()
 	_reorder_menu_rows()
 	_update_menu_visibility()
 	stadium_select.selected = DEFAULT_STADIUM
@@ -635,12 +636,16 @@ func _build_input_option() -> void:
 	vbox.add_child(row)
 	input_row = row
 
+## --- R39: récords persistentes (user://records.json) ---------------------
+var records: BattleRecords = null
+
 ## --- R38: fila «Acerca de» y panel de créditos -------------------------
 const GAME_VERSION := "1.0"
 
 var about_row: HBoxContainer = null
 var about_button: Button = null
 var about_layer: Control = null
+var about_vbox: VBoxContainer = null
 
 func _build_about_option() -> void:
 	var vbox: VBoxContainer = $UI/Panel/VBox
@@ -674,11 +679,26 @@ func _build_about_option() -> void:
 	about_row = row
 	_build_about_panel()
 
+func _load_records() -> void:
+	records = BattleRecords.new()
+	records.load_records()
+
+func _record_round(winner: String) -> void:
+	if records == null:
+		return
+	var p1_name := str(models[p1_select.selected].get("name", ""))
+	var p2_name := str(models[_rival_index()].get("name", ""))
+	if winner == "P1":
+		records.record_round(p1_name, p2_name, "P1")
+	else:
+		records.record_round(p2_name, p1_name, "P2")
+	records.save_records()
+
 func _about_lines() -> Array:
 	var stadiums := 0
 	if stadium_select != null:
 		stadiums = stadium_select.item_count
-	return [
+	var lines: Array = [
 		"BEYBLADEX  v" + GAME_VERSION,
 		"",
 		"%d blades reales · %d estadios · 1P vs CPU y 2P local" % [models.size(), stadiums],
@@ -688,8 +708,15 @@ func _about_lines() -> Array:
 		"Modelos y estadios: GLB reales + generador propio",
 		"Hecho por Particle AI",
 		"",
-		"Enter / Esc: cerrar",
 	]
+	if records != null:
+		for l in records.summary_lines(2):
+			lines.append(str(l))
+		if records.battles > 0:
+			lines.append("(borra user://records.json para reiniciarlos)")
+		lines.append("")
+	lines.append("Enter / Esc: cerrar")
+	return lines
 
 func _build_about_panel() -> void:
 	var layer := Control.new()
@@ -726,6 +753,19 @@ func _build_about_panel() -> void:
 	var vb := VBoxContainer.new()
 	vb.name = "AboutVBox"
 	vb.add_theme_constant_override("separation", 8)
+	about_vbox = vb
+	_fill_about_lines()
+	panel.add_child(vb)
+	center.add_child(panel)
+	about_layer = layer
+
+## Rehace las etiquetas del panel (los récords cambian durante la partida).
+func _fill_about_lines() -> void:
+	if about_vbox == null:
+		return
+	for c in about_vbox.get_children():
+		about_vbox.remove_child(c)
+		c.queue_free()
 	var lines := _about_lines()
 	for i in lines.size():
 		var lbl := Label.new()
@@ -736,20 +776,22 @@ func _build_about_panel() -> void:
 		if i == 0:
 			lbl.add_theme_font_size_override("font_size", 30)
 			lbl.add_theme_color_override("font_color", Color(1.0, 0.84, 0.32, 1.0))
-		elif i == lines.size() - 1:
-			lbl.add_theme_font_size_override("font_size", 15)
-			lbl.add_theme_color_override("font_color", Color(0.72, 0.78, 0.92, 1.0))
+		elif str(lines[i]).begins_with("Enter") or str(lines[i]).begins_with("(borra"):
+			lbl.add_theme_font_size_override("font_size", 14)
+			lbl.add_theme_color_override("font_color", Color(0.68, 0.74, 0.88, 1.0))
+		elif str(lines[i]).contains("Récords") or str(lines[i]).contains("V/"):
+			lbl.add_theme_font_size_override("font_size", 17)
+			lbl.add_theme_color_override("font_color", Color(0.64, 0.95, 0.80, 1.0))
 		else:
 			lbl.add_theme_font_size_override("font_size", 18)
 			lbl.add_theme_color_override("font_color", Color(0.90, 0.93, 1.0, 1.0))
-		vb.add_child(lbl)
-	panel.add_child(vb)
-	center.add_child(panel)
-	about_layer = layer
+		about_vbox.add_child(lbl)
 
 func _toggle_about() -> void:
 	if about_layer == null:
 		return
+	if not about_layer.visible:
+		_fill_about_lines()
 	about_layer.visible = not about_layer.visible
 	if about_layer.visible:
 		play_sfx("ui_confirm", -6.0, 1.0)
@@ -899,7 +941,11 @@ func _blade_line(m: Dictionary, who: String) -> String:
 	var t := str(m.get("type", ""))
 	if t == "LEGADO":
 		return "%s: %s · LEGADO · no jugable" % [who, str(m.get("name", "?"))]
-	return "%s: %s · %s · Truco: %s" % [who, str(m.get("name", "?")), t, str(m.get("trick", "-"))]
+	var line := "%s: %s · %s · Truco: %s" % [who, str(m.get("name", "?")), t, str(m.get("trick", "-"))]
+	var tag := records.blade_tag(str(m.get("name", ""))) if records != null else ""
+	if tag != "":
+		line += " · Récord " + tag
+	return line
 
 ## Hint inferior de una línea (la tecla R destaca en el chip dorado).
 func _set_hint(text: String) -> void:
@@ -3842,9 +3888,11 @@ func _end_battle(result: Dictionary, fallback: String) -> void:
 		points = 1
 	if winner == "P1":
 		p1_score += points
+		_record_round(winner)
 		text = "¡Gana P1 · %s! %s (+%d)" % [str(models[p1_select.selected].get("name", "P1")), _finish_label(finish), points]
 	elif winner == "P2":
 		p2_score += points
+		_record_round(winner)
 		text = "¡Gana P2 · %s! %s (+%d)" % [str(models[_rival_index()].get("name", "P2")), _finish_label(finish), points]
 	elif is_draw:
 		if text == "":

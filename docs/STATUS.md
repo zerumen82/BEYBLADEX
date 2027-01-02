@@ -12,6 +12,15 @@ Fecha: 2026-12-31
 
 
 
+
+## 2027-01-02 · R39 · récords persistentes (`user://records.json`)
+
+- Nuevo `scripts/records.gd` (`class_name BattleRecords`): guarda por blade victorias, combates, racha actual y mejor racha, y en global rondas y victorias de P1/P2. JSON versionado, carga tolerante (archivo ausente o corrupto = todo a cero) y `ranking(limit)` / `blade_tag()` / `summary_lines()`.
+- `main.gd`: `_load_records()` al arrancar, `_record_round(winner)` en `_end_battle` (guarda en cada ronda decidida), la ficha de la blade muestra `· Récord 2V/3` y el panel «Acerca de» añade la línea verde «Récords: 12 rondas · P1 7 - P2 5» con el top 2 de blades y un aviso de cómo borrarlos.
+- El panel «Acerca de» ahora reconstruye sus etiquetas al abrirse (`_fill_about_lines`) porque antes se dibujaba al arrancar, cuando aún no había récords.
+- Test nuevo **`tests/records_test.gd`** (anotación, rachas, ranking, guardar/recargar, archivo corrupto, integración con main). Suite **54/54**.
+- Archivo real: `%APPDATA%\Godot\app_userdata\BEEBLADEX\records.json`. Instalador reconstruido con este cambio.
+
 ## 2027-01-02 · R38 · «Acerca de» en el menu + desinstalador registrado en Windows
 
 - **Fila «Acerca de»** (`main.gd::_build_about_option`, constante `GAME_VERSION = "1.0"`): fila `about` al final del menu por teclado, boton compacto «Acerca de BeybladeX · v1.0» y panel centrado (`about_layer`, `z_index = 110` con fondo oscurecido) que lista version, 17 blades, 15 estadios, modos, motor y credito a Particle AI. Se abre con Enter o clic y se cierra con Enter, Espacio o Esc (`_toggle_about`). `_menu_rows()` pasa de 7 a **8** filas (`menu_keys_test` y `cpu_test` actualizados) y `ui_layout_test` sigue en verde tras compactar la fila (23 px, 699 de 703).
