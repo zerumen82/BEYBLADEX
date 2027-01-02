@@ -208,6 +208,9 @@ var p2_charging: bool = false
 var p2_charge_time: float = 0.0
 var p2_ready: bool = false
 var launcher_pulse: float = 0.0
+## R43: camara lenta del lanzamiento.
+const LAUNCH_SLOWMO_SCALE := 0.55
+const LAUNCH_SLOWMO_MS := 480
 var active_player: int = 1
 ## Launch height in cm (real rule: at most 20 cm), chosen in the menu.
 const LAUNCH_HEIGHTS_CM := [5, 10, 15, 20]
@@ -2921,9 +2924,9 @@ func _update_last_spin_notice() -> void:
 
 ## R28: camara lenta del golpe decisivo. Usa reloj real: no depende del
 ## time_scale ni del paso de fisica.
-func start_slowmo() -> void:
-	Engine.time_scale = SLOWMO_SCALE
-	_slowmo_until_ms = Time.get_ticks_msec() + SLOWMO_MS
+func start_slowmo(scale: float = SLOWMO_SCALE, ms: int = SLOWMO_MS) -> void:
+	Engine.time_scale = scale
+	_slowmo_until_ms = Time.get_ticks_msec() + ms
 
 func _end_slowmo() -> void:
 	_slowmo_until_ms = 0
@@ -3372,6 +3375,11 @@ func _launch_both() -> void:
 	_apply_spin_bonus(p1, p1_spin_bonus)
 	_apply_spin_bonus(p2, p2_spin_bonus)
 	state = State.BATTLE
+	# R43: camara lenta breve al salir los trompos, para que se vea la caida
+	# desde la altura elegida y el aterrizaje con su polvo. Solo con ventana:
+	# en headless (tests) no aporta nada y descoloca los tiempos.
+	if DisplayServer.get_name() != "headless":
+		start_slowmo(LAUNCH_SLOWMO_SCALE, LAUNCH_SLOWMO_MS)
 	_update_status()
 	_update_launcher()
 	_update_arrow()

@@ -16,6 +16,13 @@ Fecha: 2026-12-31
 
 
 
+
+## 2027-01-02 · R43 · cámara lenta en el lanzamiento
+
+- `start_slowmo(scale, ms)` acepta ahora escala y duración. Al salir los dos trompos (`_launch_both`) se activa **0,55x durante 480 ms** (`LAUNCH_SLOWMO_SCALE` / `LAUNCH_SLOWMO_MS`) para que se lea la caída desde la altura elegida y el aterrizaje con su polvo; luego vuelve solo a 1,0.
+- Solo se activa con ventana (`DisplayServer != headless`): en headless descolocaba `finish_feedback_test` (comprobaba `Engine.time_scale == 1.0`) y no aporta nada a los tests.
+- Test nuevo **`tests/r43_launch_test.gd`**. Suite **58/58**. Instalador reconstruido.
+
 ## 2027-01-02 · R42 · cámara viva (punto 5): se acerca al choque, se aleja al orbitar
 
 - `camera_rig.gd`: `@export var dynamic_zoom := 0.22` y `set_battle_energy(k)` (0 = lejos, 1 = pegados). En modo auto la distancia objetivo multiplica por `1 - dynamic_zoom * energy`, asi que el acercamiento entra y sale suave (el propio `lerp` del rig lo amortigua).

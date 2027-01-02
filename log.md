@@ -1,5 +1,9 @@
 ## 2027-01-01 - R24: miniaturas de estadio en el menu principal
 
+## 2027-01-02 - R43: camara lenta en el lanzamiento
+
+- start_slowmo(scale, ms) + 0.55x/480ms al lanzar (solo con ventana). Suite 58/58.
+
 ## 2027-01-02 - R42: camara viva (zoom dinamico al choque)
 
 - dynamic_zoom + set_battle_energy + main alimentando con la separacion. Suite 57/57.
