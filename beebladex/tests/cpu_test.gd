@@ -19,7 +19,7 @@ func _process(_delta: float) -> bool:
 		return false
 	f += 1
 	if f == 2:
-		chk(main._menu_rows().size() == 7 and not main._menu_rows().has("cpu"), "C_ROWS_1P")
+		chk(main._menu_rows().size() == 8 and not main._menu_rows().has("cpu"), "C_ROWS_1P")
 		chk(not main.p2_select.disabled and main.p2_select.selected == main.models.size(), "C_RANDOM_DEFAULT")
 		main.p2_select.selected = 5
 		main._on_p2_select_item_selected(5)
@@ -48,7 +48,7 @@ func _process(_delta: float) -> bool:
 		main.menu_row = 0
 		main._input(_key(KEY_ENTER))
 		chk(main.mode_select.selected == 1, "C_MODE_2P")
-		chk(main._menu_rows().size() == 7 and main._menu_rows().has("input"), "C_ROWS_2P")
+		chk(main._menu_rows().size() == 8 and main._menu_rows().has("input"), "C_ROWS_2P")
 		chk(not main._menu_rows().has("cpu") and not main._menu_rows().has("difficulty"), "C_ROWS_2P_NO_CPU")
 		chk(main.difficulty_row != null and not main.difficulty_row.visible, "C_DIFF_HIDDEN_2P")
 		main.menu_row = 0

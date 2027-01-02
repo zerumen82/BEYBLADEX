@@ -75,7 +75,7 @@ func _process(_delta: float) -> bool:
 		main._input(_key(KEY_DOWN))
 		main._input(_key(KEY_DOWN))
 		var rows_1p: Array = main._menu_rows()
-		chk(rows_1p.size() == 7, "K_ROWS_1P")
+		chk(rows_1p.size() == 8, "K_ROWS_1P")
 		chk(rows_1p.has("p2") and not rows_1p.has("cpu") and rows_1p.has("difficulty"), "K_ROWS_1P_CPU")
 		chk(str(rows_1p[main.menu_row]) == "difficulty", "K_ROWS_ORDER")
 		main.menu_row = 2
@@ -98,14 +98,14 @@ func _process(_delta: float) -> bool:
 		main._input(_key(KEY_ENTER))
 		chk(main.mode_select.selected == 1, "K_MODE_TOGGLE")
 		var rows_2p: Array = main._menu_rows()
-		chk(rows_2p.has("input") and rows_2p.size() == 7, "K_ROWS_2P")
+		chk(rows_2p.has("input") and rows_2p.size() == 8, "K_ROWS_2P")
 		chk(not rows_2p.has("cpu") and not rows_2p.has("difficulty"), "K_ROWS_2P_NO_CPU")
 		main.menu_row = 3
 		chk(str(rows_2p[main.menu_row]) == "input", "K_ROWS_2P_INPUT")
 		main.menu_row = 0
 		main._input(_key(KEY_SPACE))
 		chk(main.mode_select.selected == 0, "K_MODE_TOGGLE2")
-		chk(main._menu_rows().size() == 7 and not main._menu_rows().has("cpu"), "K_ROWS_BACK")
+		chk(main._menu_rows().size() == 8 and not main._menu_rows().has("cpu"), "K_ROWS_BACK")
 
 		# Enter en una fila que no es Modo inicia la partida.
 		main.menu_row = 6
