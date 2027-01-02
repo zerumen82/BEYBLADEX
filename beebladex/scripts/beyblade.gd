@@ -14,6 +14,8 @@ signal trick_performed(bey: Node, trick_name: String, trick_kind: String)
 signal hit_landed(bey: Node, impact_speed: float)
 ## R41: la peonza toca el cuenco tras el lanzamiento (golpe seco + polvo).
 signal bey_landed(bey: Node)
+## R44: choque contra el muro del estadio (plastico, no metal).
+signal wall_hit(bey: Node, speed: float)
 signal boosted(bey: Node)
 
 @export_file("*.glb") var model_path: String = "res://assets/models/beyblade_x_-_sol_eclipse_d_5-70_tk.glb"
@@ -37,6 +39,7 @@ var _sparks: CPUParticles3D = null
 var _dust: MeshInstance3D = null
 var _dust_mat: StandardMaterial3D = null
 var _dust_t: float = -1.0
+var _last_wall_hit_time: float = -10.0
 var _fx_trail_base: Array[float] = []
 var _fx_trail_glow: Array[float] = []
 ## Suelo visible del giro: con el giro casi agotado la estela no se apaga del todo.
@@ -271,6 +274,8 @@ func _ready() -> void:
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	center_of_mass = Vector3.UP * collision_radius * 0.8
 	add_to_group("bey")
+	if not body_entered.is_connected(_on_body_entered):
+		body_entered.connect(_on_body_entered)
 	_luck_rng.seed = int(absf(float(hash(name)))) + 17
 	if name.contains("P1"):
 		collision_layer = 2
@@ -505,6 +510,17 @@ func _build_dust() -> void:
 	_dust.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_dust.visible = false
 	add_child(_dust)
+
+## R44: cualquier cuerpo que no sea otra peonza es pared, suelo o raíl.
+func _on_body_entered(body: Node) -> void:
+	if body == null or body.is_in_group("bey") or body.is_in_group("bey_ignored"):
+		return
+	var speed := Vector2(linear_velocity.x, linear_velocity.z).length()
+	if speed < 1.0 or battle_time - _last_wall_hit_time < 0.14:
+		return
+	_last_wall_hit_time = battle_time
+	emit_signal("wall_hit", self, speed)
+	spark_burst(Vector3(global_position.x, global_position.y + collision_radius * 0.75, global_position.z), clampf(speed / 6.0, 0.45, 1.5))
 
 ## Dispara una ráfaga de chispas en un punto (la llaman los choques).
 func spark_burst(point: Vector3, strength: float = 1.0) -> void:

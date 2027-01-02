@@ -1,5 +1,9 @@
 ## 2027-01-01 - R24: miniaturas de estadio en el menu principal
 
+## 2027-01-02 - R44: rebote en el muro (sfx wall_hit + chispas)
+
+- Cue wall_hit, senal wall_hit en beyblade con enfriamiento, chispas y empujon de camara. Suite 59/59.
+
 ## 2027-01-02 - R43: camara lenta en el lanzamiento
 
 - start_slowmo(scale, ms) + 0.55x/480ms al lanzar (solo con ventana). Suite 58/58.

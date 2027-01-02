@@ -408,6 +408,8 @@ func _ready() -> void:
 	p2.hit_landed.connect(_on_bey_hit)
 	p1.bey_landed.connect(_on_bey_landed)
 	p2.bey_landed.connect(_on_bey_landed)
+	p1.wall_hit.connect(_on_bey_wall_hit)
+	p2.wall_hit.connect(_on_bey_wall_hit)
 	p1.knocked_out.connect(_on_bey_knocked_out)
 	p2.knocked_out.connect(_on_bey_knocked_out)
 	p1.boosted.connect(_on_bey_boosted)
@@ -1761,6 +1763,15 @@ func _play_result_melody(winner: String) -> void:
 		play_melody("defeat")
 
 ## Impacto bey-bey: el volumen y el tono salen de la velocidad de cierre real.
+## R44: golpe hueco contra el plastico del muro.
+func _on_bey_wall_hit(_bey: Node, speed: float) -> void:
+	if state != State.BATTLE:
+		return
+	var k := clampf(speed / 7.0, 0.0, 1.0)
+	play_sfx("wall_hit", lerpf(-9.0, -2.0, k), _audio_rng.randf_range(0.92, 1.08))
+	if speed > 4.5 and camera_rig != null and camera_rig.has_method("punch"):
+		camera_rig.punch(0.025)
+
 ## R41: golpe seco y sacudida suave al tocar el cuenco tras el lanzamiento.
 func _on_bey_landed(_bey: Node) -> void:
 	if state != State.BATTLE:

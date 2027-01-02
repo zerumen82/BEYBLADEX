@@ -17,6 +17,14 @@ Fecha: 2026-12-31
 
 
 
+
+## 2027-01-02 · R44 · rebotes en el muro: sonido de plastico propio y chispas
+
+- Nuevo cue **`wall_hit`** en `scripts/audio.gd` (`_synth_wall_hit`, 0,30 s: seno grave que cae 168→104 Hz, golpe de plastico y roce): hueco y sordo, distinto del metal de `hit_light`/`hit_heavy`. El test de audio sigue en verde (cue=16).
+- `beyblade.gd`: señal **`wall_hit(bey, speed)`** desde `_on_body_entered` — cualquier cuerpo que no sea otra peonza ni este en el grupo `bey`/`bey_ignored` cuenta como muro; ignora roces por debajo de 1,0 y lleva enfriamiento de 0,14 s. Dispara además chispas junto al borde.
+- `main.gd`: `_on_bey_wall_hit` suena con volumen segun la velocidad (de -9 a -2 dB, tono aleatorio 0,92..1,08) y da un empujon pequeno de camara si el golpe supera 4,5.
+- Test nuevo **`tests/r44_wall_test.gd`**. Suite **59/59**. Instalador reconstruido.
+
 ## 2027-01-02 · R43 · cámara lenta en el lanzamiento
 
 - `start_slowmo(scale, ms)` acepta ahora escala y duración. Al salir los dos trompos (`_launch_both`) se activa **0,55x durante 480 ms** (`LAUNCH_SLOWMO_SCALE` / `LAUNCH_SLOWMO_MS`) para que se lea la caída desde la altura elegida y el aterrizaje con su polvo; luego vuelve solo a 1,0.

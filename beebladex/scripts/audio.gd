@@ -45,6 +45,9 @@ static func _build(cue: String) -> AudioStreamWAV:
 			return _synth_hit(0.18, 2750.0, 0.6)
 		"hit_heavy":
 			return _synth_hit(0.46, 1320.0, 1.0)
+		"wall_hit":
+			# R44: plastico del muro — golpe hueco y sordo, distinto del metal.
+			return _synth_wall_hit()
 		"x_dash":
 			return _synth_x_dash()
 		"boost":
@@ -191,6 +194,18 @@ static func _synth_launch() -> AudioStreamWAV:
 ## Impacto metálico (R21b): clic seco de ataque, parciales inarmónicos de
 ## placa de metal (proporciones 1 / 1,58 / 2,24 / 2,93 / 3,71 / 5,13) y, en
 ## los golpes fuertes, cuerpo grave con cola larga y chispas agudas.
+## R44: rebote contra el muro de plastico: hueco, sordo y corto.
+static func _synth_wall_hit() -> AudioStreamWAV:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 90417
+	var b := _buf(0.30)
+	# cuerpo hueco (seno grave que cae) + golpe de plastico + roce breve
+	_add_tone(b, 0.0, 0.22, 168.0, 0.62, 3.2, 0, 104.0)
+	_add_tone(b, 0.0, 0.10, 320.0, 0.22, 6.0, 2, 180.0)
+	_add_noise(b, 0.0, 0.045, 0.50, 1800.0, 620.0, 3.4, rng)
+	_add_noise(b, 0.055, 0.16, 0.16, 900.0, 380.0, 2.0, rng)
+	return _wav(b)
+
 static func _synth_hit(dur: float, base_freq: float, weight: float) -> AudioStreamWAV:
 	var b := _buf(dur)
 	var rng := RandomNumberGenerator.new()
