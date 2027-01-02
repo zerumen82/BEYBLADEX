@@ -92,7 +92,9 @@ func _aabb(node: Node) -> AABB:
 		# R8: el SpinRing es un FX de velocidad, no la pala: no cuenta para
 		# medir el diametro real del bey. R22: el PlayerMarker (aro + etiqueta
 		# de jugador) y la R23 aura tampoco son parte de la peonza.
-		if c.name == "SpinRing" or c.name == "PlayerMarker" or str(c.name).begins_with("Aura"):
+		# R41: el desenfoque de giro, la sombra de contacto, el polvo y las
+		# chispas tambien son FX y no parte del cuerpo de la peonza.
+		if c.name == "SpinRing" or c.name == "PlayerMarker" or str(c.name).begins_with("Aura") 				or c.name == "SpinBlur" or c.name == "ContactShadow" 				or c.name == "LandDust" or c.name == "ImpactSparks":
 			continue
 		var ca := _aabb(c)
 		if ca.size != Vector3.ZERO:

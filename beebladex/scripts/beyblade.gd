@@ -12,6 +12,8 @@ signal xtreme_dashed(bey: Node)
 signal trick_performed(bey: Node, trick_name: String, trick_kind: String)
 ## Impacto real medido antes del solver (lo usa el audio de batalla).
 signal hit_landed(bey: Node, impact_speed: float)
+## R41: la peonza toca el cuenco tras el lanzamiento (golpe seco + polvo).
+signal bey_landed(bey: Node)
 signal boosted(bey: Node)
 
 @export_file("*.glb") var model_path: String = "res://assets/models/beyblade_x_-_sol_eclipse_d_5-70_tk.glb"
@@ -26,6 +28,15 @@ signal boosted(bey: Node)
 ## Ultimo giro visible aplicado (Hz). Solo lectura, para tests y diagnos.
 var visible_hz := 0.0
 var _fx_trail_mats: Array[StandardMaterial3D] = []
+## R41
+var _shadow_disc: MeshInstance3D = null
+var _shadow_mat: StandardMaterial3D = null
+var _blur_ring: MeshInstance3D = null
+var _blur_mat: StandardMaterial3D = null
+var _sparks: CPUParticles3D = null
+var _dust: MeshInstance3D = null
+var _dust_mat: StandardMaterial3D = null
+var _dust_t: float = -1.0
 var _fx_trail_base: Array[float] = []
 var _fx_trail_glow: Array[float] = []
 ## Suelo visible del giro: con el giro casi agotado la estela no se apaga del todo.
@@ -269,6 +280,10 @@ func _ready() -> void:
 		collision_mask = 1 | 2
 	_sync_arena()
 	_build_spin_ring()
+	_build_spin_blur()
+	_build_contact_shadow()
+	_build_sparks()
+	_build_dust()
 	_build_player_marker()
 	_build_aura()
 	load_model(model_path, model_scale)
@@ -333,6 +348,215 @@ func _build_spin_ring() -> void:
 		_fx_trail_base.append(float(t["alpha"]))
 		_fx_trail_glow.append(float(t["glow"]))
 	add_child(_fx_ring)
+
+## --- R41: realismo de giro, contacto y aterrizaje -------------------------
+
+## Textura radial de 128 px a partir de una lista [offset, Color].
+func _make_radial_texture(stops: Array) -> GradientTexture2D:
+	var g := Gradient.new()
+	var offs := PackedFloat32Array()
+	var cols := PackedColorArray()
+	for st in stops:
+		offs.append(float(st[0]))
+		cols.append(st[1] as Color)
+	g.offsets = offs
+	g.colors = cols
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5)
+	t.fill_to = Vector2(1.0, 0.5)
+	t.width = 128
+	t.height = 128
+	return t
+
+## Textura de desenfoque: 3 brazos espirales en un anillo (fuera de la blade).
+func _make_blur_texture() -> ImageTexture:
+	var size := 128
+	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	for y in size:
+		for x in size:
+			var dx := (float(x) + 0.5) / size * 2.0 - 1.0
+			var dy := (float(y) + 0.5) / size * 2.0 - 1.0
+			var r := sqrt(dx * dx + dy * dy)
+			var a := 0.0
+			if r < 1.0:
+				var ang := atan2(dy, dx)
+				var sw := 0.5 + 0.5 * sin(ang * 3.0 + r * 9.0)
+				sw = pow(sw, 2.2)
+				var ring := smoothstep(0.50, 0.66, r) * (1.0 - smoothstep(0.86, 1.0, r))
+				a = clampf(ring * sw, 0.0, 1.0)
+			img.set_pixel(x, y, Color(1.0, 1.0, 1.0, a))
+	return ImageTexture.create_from_image(img)
+
+## R41: anillo de desenfoque que gira con el trompo (se lee como velocidad).
+func _build_spin_blur() -> void:
+	if _blur_ring != null:
+		return
+	_blur_ring = MeshInstance3D.new()
+	_blur_ring.name = "SpinBlur"
+	var quad := PlaneMesh.new()
+	quad.size = Vector2(collision_radius * 4.2, collision_radius * 4.2)
+	_blur_ring.mesh = quad
+	_blur_mat = StandardMaterial3D.new()
+	var col := Color(0.42, 0.92, 1.0) if collision_layer == 2 else Color(1.0, 0.62, 0.28)
+	_blur_mat.albedo_color = Color(col.r, col.g, col.b, 0.0)
+	_blur_mat.albedo_texture = _make_blur_texture()
+	_blur_mat.emission_enabled = true
+	_blur_mat.emission = col
+	_blur_mat.emission_energy_multiplier = 0.5
+	_blur_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_blur_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_blur_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	_blur_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_blur_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	_blur_ring.material_override = _blur_mat
+	_blur_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_blur_ring.position = Vector3(0.0, 0.014, 0.0)
+	_blur_ring.visible = false
+	add_child(_blur_ring)
+
+## R41: sombra blanda bajo el trompo (da mucha profundidad al cuenco).
+func _build_contact_shadow() -> void:
+	if _shadow_disc != null:
+		return
+	_shadow_disc = MeshInstance3D.new()
+	_shadow_disc.name = "ContactShadow"
+	_shadow_disc.top_level = true
+	var quad := PlaneMesh.new()
+	quad.size = Vector2(collision_radius * 4.4, collision_radius * 4.4)
+	_shadow_disc.mesh = quad
+	_shadow_mat = StandardMaterial3D.new()
+	_shadow_mat.albedo_color = Color(0.0, 0.0, 0.0, 0.55)
+	_shadow_mat.albedo_texture = _make_radial_texture([
+		[0.0, Color(1, 1, 1, 1.0)],
+		[0.42, Color(1, 1, 1, 0.85)],
+		[0.75, Color(1, 1, 1, 0.30)],
+		[1.0, Color(1, 1, 1, 0.0)],
+	])
+	_shadow_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_shadow_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_shadow_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	_shadow_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_shadow_disc.material_override = _shadow_mat
+	_shadow_disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_shadow_disc)
+
+## R41: chispas de los choques de metal (una sola emisión reutilizable).
+func _build_sparks() -> void:
+	if _sparks != null:
+		return
+	_sparks = CPUParticles3D.new()
+	_sparks.name = "ImpactSparks"
+	_sparks.top_level = true
+	_sparks.emitting = false
+	_sparks.one_shot = true
+	_sparks.amount = 16
+	_sparks.lifetime = 0.26
+	_sparks.explosiveness = 0.95
+	_sparks.randomness = 0.45
+	_sparks.direction = Vector3.UP
+	_sparks.spread = 85.0
+	_sparks.gravity = Vector3(0.0, -9.0, 0.0)
+	_sparks.initial_velocity_min = 1.2
+	_sparks.initial_velocity_max = 3.4
+	_sparks.scale_amount_min = 0.6
+	_sparks.scale_amount_max = 1.4
+	var q := QuadMesh.new()
+	q.size = Vector2(0.022, 0.022)
+	_sparks.mesh = q
+	var m := StandardMaterial3D.new()
+	var col := Color(1.0, 0.86, 0.45) if collision_layer == 2 else Color(1.0, 0.72, 0.36)
+	m.albedo_color = col
+	m.emission_enabled = true
+	m.emission = col
+	m.emission_energy_multiplier = 5.0
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	_sparks.material_override = m
+	add_child(_sparks)
+
+## R41: anillo de polvo al aterrizar el lanzamiento.
+func _build_dust() -> void:
+	if _dust != null:
+		return
+	_dust = MeshInstance3D.new()
+	_dust.name = "LandDust"
+	_dust.top_level = true
+	var quad := PlaneMesh.new()
+	quad.size = Vector2(collision_radius * 3.2, collision_radius * 3.2)
+	_dust.mesh = quad
+	_dust_mat = StandardMaterial3D.new()
+	_dust_mat.albedo_color = Color(0.80, 0.84, 0.92, 0.0)
+	_dust_mat.albedo_texture = _make_radial_texture([
+		[0.0, Color(1, 1, 1, 0.0)],
+		[0.55, Color(1, 1, 1, 0.0)],
+		[0.78, Color(1, 1, 1, 0.85)],
+		[0.90, Color(1, 1, 1, 0.35)],
+		[1.0, Color(1, 1, 1, 0.0)],
+	])
+	_dust_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_dust_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_dust_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	_dust_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_dust.material_override = _dust_mat
+	_dust.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_dust.visible = false
+	add_child(_dust)
+
+## Dispara una ráfaga de chispas en un punto (la llaman los choques).
+func spark_burst(point: Vector3, strength: float = 1.0) -> void:
+	if _sparks == null:
+		return
+	var s := clampf(strength, 0.25, 2.2)
+	_sparks.global_position = point
+	_sparks.initial_velocity_min = 1.0 * s
+	_sparks.initial_velocity_max = 3.4 * s
+	_sparks.restart()
+	_sparks.emitting = true
+
+func _spawn_dust() -> void:
+	if _dust == null:
+		return
+	var p := global_position
+	_dust.global_position = Vector3(p.x, _surface_y() + 0.010, p.z)
+	_dust.visible = true
+	_dust_t = 0.0
+
+func _update_shadow() -> void:
+	if _shadow_disc == null:
+		return
+	var p := global_position
+	var sy := _surface_y()
+	_shadow_disc.global_position = Vector3(p.x, sy + 0.006, p.z)
+	var h := maxf(p.y - sy, 0.0)
+	var k := clampf(1.0 - h * 3.0, 0.30, 1.0)
+	var sc := 0.80 + 0.26 * k
+	_shadow_disc.scale = Vector3(sc, 1.0, sc)
+	_shadow_mat.albedo_color = Color(0.0, 0.0, 0.0, 0.55 * k)
+
+func _update_blur(ratio_c: float, fx_k: float) -> void:
+	if _blur_ring == null:
+		return
+	_blur_ring.rotation.y = -_spin_phase
+	_blur_ring.visible = ratio_c > 0.02
+	var a := clampf(fx_k, 0.0, 1.0)
+	_blur_mat.albedo_color = Color(_blur_mat.albedo_color.r, _blur_mat.albedo_color.g, _blur_mat.albedo_color.b, 0.06 + 0.22 * a)
+	_blur_mat.emission_energy_multiplier = 0.25 + 0.85 * a
+
+func _update_dust(delta: float) -> void:
+	if _dust == null or _dust_t < 0.0:
+		return
+	_dust_t += delta / 0.42
+	if _dust_t >= 1.0:
+		_dust_t = -1.0
+		_dust.visible = false
+		return
+	var sc := lerpf(0.55, 2.4, _dust_t)
+	_dust.scale = Vector3(sc, 1.0, sc)
+	_dust_mat.albedo_color = Color(0.80, 0.84, 0.92, 0.55 * (1.0 - _dust_t))
 
 ## Marcador de jugador: un aro fino y una etiqueta «P1»/«P2» siempre de pie
 ## (top_level) sobre la peonza. Cian para P1, naranja para P2; solo visible
@@ -729,7 +953,11 @@ func _process(delta: float) -> void:
 	# Incluso si baja la tasa de fotogramas, la fase avanza menos de media vuelta.
 	var cycles := minf(delta * hz, GameConfig.VISUAL_SPIN_MAX_HZ / 60.0)
 	_spin_phase = wrapf(_spin_phase + signf(last_spin_signed) * TAU * cycles, -PI, PI)
-	_wobble_phase = wrapf(_wobble_phase + turn * visual_precession_hz * visual * (1.0 + 0.5 * dash_k), -PI, PI)
+	# R41: al final de la ronda el cabeceo se acelera (la «danza» del trompo
+	# antes de caer) en vez de mantenerse a la misma cadencia.
+	var wobble_rate := 1.0 + 0.5 * dash_k + 1.8 * (1.0 - ratio_c)
+	_wobble_phase = wrapf(_wobble_phase + turn * visual_precession_hz * visual * wobble_rate, -PI, PI)
+	var fx_k := clampf(pow(ratio_c, 0.85), 0.0, 1.0)
 	if _fx_ring != null:
 		_fx_ring.rotation.y = -_spin_phase
 		_fx_ring.visible = ratio > 0.01
@@ -738,10 +966,13 @@ func _process(delta: float) -> void:
 		# R31b: el borron aguanta hasta bien entrada la ronda (al 20 % de
 		# reserva todavia se ve el halo), asi que el trompo no parece
 		# apagarse aunque le quede poco giro.
-		var fx_k := clampf(pow(ratio_c, 0.85), 0.0, 1.0)
 		_set_fx_strength(fx_k)
 	_update_player_marker()
 	_update_aura()
+	# R41: sombra de contacto, anillo de desenfoque y polvo de aterrizaje.
+	_update_shadow()
+	_update_blur(ratio_c, fx_k)
+	_update_dust(delta)
 	var tilt := deg_to_rad(wobble_degrees) * (1.0 - 0.88 * ratio) * smoothstep(0.0, 0.06, ratio) * (1.0 + 0.4 * dash_k)
 	var axis := Vector3(cos(_wobble_phase), 0.0, sin(_wobble_phase))
 	var body_tilt := Basis(Quaternion(Vector3.UP, global_basis.y.normalized()))
@@ -758,6 +989,10 @@ func _physics_process(delta: float) -> void:
 		return
 	if _drop_pending and global_position.y <= _surface_y() + 0.05:
 		_drop_pending = false
+		# R41: golpe seco del aterrizaje + polvo.
+		emit_signal("bey_landed", self)
+		_spawn_dust()
+		spark_burst(Vector3(global_position.x, _surface_y() + 0.03, global_position.z), 0.55)
 	_decay_spin(delta)
 	var spin_sign := signf(desired_spin) if absf(desired_spin) > 0.01 else signf(spin_direction)
 	_precess_phase = wrapf(_precess_phase + TAU * precession_hz * spin_sign * get_spin_ratio() * delta, -PI, PI)
@@ -1111,6 +1346,11 @@ func _process_contact() -> void:
 	var impact_speed := _pending_impact
 	_pending_impact = 0.0
 	emit_signal("hit_landed", self, impact_speed)
+	# R41: chispas de metal en el punto de contacto.
+	spark_burst(Vector3(
+		(global_position.x + other.global_position.x) * 0.5,
+		maxf(global_position.y, other.global_position.y) + collision_radius * 0.7,
+		(global_position.z + other.global_position.z) * 0.5), clampf(impact_speed / 7.0, 0.35, 1.8))
 	var first_touch := contacts == 0
 	# Metal-on-metal hits must not launch a top out of the bowl.
 	if linear_velocity.y > 0.8:

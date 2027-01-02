@@ -403,6 +403,8 @@ func _ready() -> void:
 	p2.trick_performed.connect(_on_trick_performed)
 	p1.hit_landed.connect(_on_bey_hit)
 	p2.hit_landed.connect(_on_bey_hit)
+	p1.bey_landed.connect(_on_bey_landed)
+	p2.bey_landed.connect(_on_bey_landed)
 	p1.knocked_out.connect(_on_bey_knocked_out)
 	p2.knocked_out.connect(_on_bey_knocked_out)
 	p1.boosted.connect(_on_bey_boosted)
@@ -1756,6 +1758,14 @@ func _play_result_melody(winner: String) -> void:
 		play_melody("defeat")
 
 ## Impacto bey-bey: el volumen y el tono salen de la velocidad de cierre real.
+## R41: golpe seco y sacudida suave al tocar el cuenco tras el lanzamiento.
+func _on_bey_landed(_bey: Node) -> void:
+	if state != State.BATTLE:
+		return
+	play_sfx("hit_light", -7.0, 0.72)
+	if camera_rig != null and camera_rig.has_method("punch"):
+		camera_rig.punch(0.045)
+
 func _on_bey_hit(_bey: Node, impact_speed: float) -> void:
 	var speed := maxf(impact_speed, 0.0)
 	var heavy := speed >= GameConfig.IMPACT_HEAVY_THRESHOLD

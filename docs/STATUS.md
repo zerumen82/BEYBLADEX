@@ -14,6 +14,16 @@ Fecha: 2026-12-31
 
 
 
+
+## 2027-01-02 · R41 · realismo de giro, impacto y aterrizaje
+
+- **Sombra de contacto** (`ContactShadow`): plano con degradado radial (textura generada en código) pegado al cuenco bajo cada trompo; sigue su X/Z, se encoge y se aclara con la altura (`1 - h*3`).
+- **Anillo de desenfoque** (`SpinBlur`): textura de 3 brazos espirales generada en código, aditiva y muy tenue, gira con `_spin_phase` y su opacidad sigue `fx_k`; se apaga con el giro. Sustituye al halo borrado en R32 sin tapar la blade.
+- **Danza final**: la cadencia del cabeceo se acelera al agotarse el giro (`wobble_rate = 1 + 0.5*dash + 1.8*(1 - ratio)`).
+- **Chispas** (`ImpactSparks`, CPUParticles3D one-shot de 16 partículas): `spark_burst()` en cada choque metálico (tamaño según la velocidad del impacto) y una ráfaga suave al aterrizar.
+- **Aterrizaje del lanzamiento**: nueva señal `bey_landed` + anillo de **polvo** que se expande y se apaga (0,42 s), golpe seco (`hit_light` a 0,72 de tono) y sacudida suave de cámara (`punch(0.045)`).
+- `proportions_test` ignora ya los nuevos nodos FX al medir el diámetro de la peonza. Test nuevo **`tests/r41_fx_test.gd`**. Suite **56/56**. Instalador reconstruido.
+
 ## 2027-01-02 · R40 · cámara con el mando (zoom, órbita y preset)
 
 - `camera_rig.gd`: nuevas `zoom_by(amount)`, `orbit_by(dyaw, dpitch)` y `cycle_preset()` (pasan a modo libre como el ratón). Ahora también responden a **+ / -** (y teclado numerico) además de la rueda.

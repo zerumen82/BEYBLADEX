@@ -1,5 +1,9 @@
 ## 2027-01-01 - R24: miniaturas de estadio en el menu principal
 
+## 2027-01-02 - R41: realismo (sombra, desenfoque de giro, chispas, polvo)
+
+- ContactShadow, SpinBlur, ImpactSparks, LandDust, bey_landed. Suite 56/56.
+
 ## 2027-01-02 - R40: camara con mando en combate
 
 - zoom_by/orbit_by/cycle_preset + cruceta y stick derecho + teclas +/-. Suite 55/55.
