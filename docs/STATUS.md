@@ -11,6 +11,14 @@ Fecha: 2026-12-31
 
 
 
+
+## 2027-01-02 · R38 · «Acerca de» en el menu + desinstalador registrado en Windows
+
+- **Fila «Acerca de»** (`main.gd::_build_about_option`, constante `GAME_VERSION = "1.0"`): fila `about` al final del menu por teclado, boton compacto «Acerca de BeybladeX · v1.0» y panel centrado (`about_layer`, `z_index = 110` con fondo oscurecido) que lista version, 17 blades, 15 estadios, modos, motor y credito a Particle AI. Se abre con Enter o clic y se cierra con Enter, Espacio o Esc (`_toggle_about`). `_menu_rows()` pasa de 7 a **8** filas (`menu_keys_test` y `cpu_test` actualizados) y `ui_layout_test` sigue en verde tras compactar la fila (23 px, 699 de 703).
+- **Desinstalador**: el instalador escribe `Uninstall.exe` (la cabecera del propio instalador, 36 MB) en la carpeta del juego y registra `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\BeybladeX` con DisplayName, DisplayVersion 1.0.0, Publisher, DisplayIcon, InstallLocation, UninstallString, EstimatedSize, NoModify y NoRepair: sale en **Aplicaciones instaladas**. `Uninstall.exe /UNINSTALL` pide confirmacion (salvo `/S`), cierra el juego, borra accesos directos, la clave de registro y la carpeta.
+- Test nuevo **`tests/about_test.gd`**. Suite **53/53**.
+- Probado el ciclo completo: instalar en silencio, el juego arranca (D3D12, codigo 0), desinstalar y comprobar que desaparecen carpeta, acceso directo y clave de registro.
+
 ## 2027-01-02 · R37 · export a Windows: `BeybladeX.exe` portable + instalador `BeybladeX-Setup.exe` con icono
 
 - **Plantillas de export oficiales instaladas** (Godot 4.8-stable, `%APPDATA%/Godot/export_templates/4.8.stable/`): antes faltaban y el export no era posible. Se bajaron 1,35 GB de `Godot_v4.8-stable_export_templates.tpz` y se extrajo solo el bloque de Windows x86_64.

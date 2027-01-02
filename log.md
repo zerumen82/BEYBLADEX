@@ -1,5 +1,9 @@
 ## 2027-01-01 - R24: miniaturas de estadio en el menu principal
 
+## 2027-01-02 - R38: menu Acerca de + desinstalador registrado
+
+- Fila about (8 filas), panel con version y creditos; Uninstall.exe y clave HKCU Uninstall. Suite 53/53.
+
 ## 2027-01-02 - R37: export Windows + instalador con icono
 
 - Plantillas 4.8 instaladas, export_presets.cfg, rcedit, icono propio (PIL), instalador C# self-contained con payload gzip.
