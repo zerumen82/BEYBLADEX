@@ -2740,7 +2740,7 @@ func _update_status() -> void:
 			if mode_select.selected == 1:
 				_set_hint("Impulso/defensa: P1 Espacio/Q · P2 Enter/P")
 			else:
-				_set_hint(("%s impulso · LB defensa · Select menú" % ("3" if _has_numbered_pad() else "A")) if not gamepad.connected_pads().is_empty() else "Espacio impulso · Q defensa · R×2 menú")
+				_set_hint(("%s impulso · LB defensa · ↑↓ zoom · Select menú" % ("3" if _has_numbered_pad() else "A")) if not gamepad.connected_pads().is_empty() else "Espacio impulso · Q defensa · R×2 menú")
 		State.RESULT:
 			_set_hint("Espera… · R = menú")
 	_refresh_menu_chip()
@@ -3338,7 +3338,7 @@ func _start_countdown() -> void:
 		if mode_select.selected == 1:
 			_set_hint("Impulso/defensa: P1 Espacio/Q · P2 Enter/P")
 		else:
-			_set_hint(("%s impulso · LB defensa · Select menú" % ("3" if _has_numbered_pad() else "A")) if not gamepad.connected_pads().is_empty() else "Espacio impulso · Q defensa · R×2 menú")
+			_set_hint(("%s impulso · LB defensa · ↑↓ zoom · Select menú" % ("3" if _has_numbered_pad() else "A")) if not gamepad.connected_pads().is_empty() else "Espacio impulso · Q defensa · R×2 menú")
 
 func _launch_both() -> void:
 	_place_launchers()
@@ -3518,6 +3518,10 @@ func _handle_gamepad_button(pad: int, button: int, pressed: bool) -> void:
 		if button == GamepadInput.BTN_A or button == GamepadInput.BTN_X or button == GamepadInput.BTN_START:
 			_pad_launch(player if player > 0 else 1)
 			return
+	if state == State.BATTLE and button == GamepadInput.BTN_RSTICK:
+		if camera_rig != null and camera_rig.has_method("cycle_preset"):
+			camera_rig.cycle_preset()
+		return
 	if state == State.BATTLE and (button == GamepadInput.BTN_LB or button == GamepadInput.BTN_RB):
 		if player == 0 or (player > 0 and button == GamepadInput.BTN_LB):
 			_try_guard((1 if button == GamepadInput.BTN_LB else 2) if player == 0 else player)
@@ -3736,6 +3740,29 @@ func _gamepad_held(delta: float) -> void:
 	else:
 		_gamepad_charge_held()
 		_gamepad_aim_held(delta)
+## R40: cámara con el mando en combate — cruceta ↑/↓ zoom, stick derecho
+## orbita (y su vertical también acerca/aleja). Solo en BATTLE, porque en
+## READY la cruceta apunta el lanzamiento.
+func _poll_camera_gamepad(delta: float) -> void:
+	if camera_rig == null or gamepad == null:
+		return
+	if state != State.BATTLE:
+		return
+	for pad in gamepad.connected_pads():
+		var z := 0.0
+		if gamepad.is_button(pad, GamepadInput.BTN_DPAD_UP):
+			z -= 1.0
+		if gamepad.is_button(pad, GamepadInput.BTN_DPAD_DOWN):
+			z += 1.0
+		var ry: float = gamepad.axis(pad, JOY_AXIS_RIGHT_Y)
+		var rx: float = gamepad.axis(pad, JOY_AXIS_RIGHT_X)
+		if absf(ry) > 0.25:
+			z += ry
+		if absf(rx) > 0.25:
+			camera_rig.orbit_by(-rx * delta * 1.8, 0.0)
+		if absf(z) > 0.0:
+			camera_rig.zoom_by(z * delta * 9.0)
+
 func _process(_delta: float) -> void:
 	# La camara lenta no debe alargar la espera del resultado ni el aviso:
 	# los temporizadores de interfaz van con tiempo real.
@@ -3758,6 +3785,7 @@ func _process(_delta: float) -> void:
 	if gamepad != null:
 		_poll_gamepad()
 		_gamepad_held(_delta)
+		_poll_camera_gamepad(_delta)
 		_update_pad_status()
 		if pad_probe_layer != null and pad_probe_layer.visible:
 			_update_pad_probe()

@@ -13,6 +13,14 @@ Fecha: 2026-12-31
 
 
 
+
+## 2027-01-02 · R40 · cámara con el mando (zoom, órbita y preset)
+
+- `camera_rig.gd`: nuevas `zoom_by(amount)`, `orbit_by(dyaw, dpitch)` y `cycle_preset()` (pasan a modo libre como el ratón). Ahora también responden a **+ / -** (y teclado numerico) además de la rueda.
+- `main.gd::_poll_camera_gamepad(delta)`: en combate, **cruceta ↑/↓** acerca/aleja, **stick derecho** (vertical = zoom, horizontal = órbita). En READY no toca nada porque la cruceta apunta el lanzamiento. **R3** (clic del stick derecho) cambia de preset como la tecla C.
+- Hint de combate con mando: «impulso · LB defensa · ↑↓ zoom · Select menú».
+- Test nuevo **`tests/camera_pad_test.gd`**. Suite **55/55**. Instalador reconstruido.
+
 ## 2027-01-02 · R39 · récords persistentes (`user://records.json`)
 
 - Nuevo `scripts/records.gd` (`class_name BattleRecords`): guarda por blade victorias, combates, racha actual y mejor racha, y en global rondas y victorias de P1/P2. JSON versionado, carga tolerante (archivo ausente o corrupto = todo a cero) y `ranking(limit)` / `blade_tag()` / `summary_lines()`.

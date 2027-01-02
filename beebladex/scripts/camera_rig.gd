@@ -130,17 +130,43 @@ func _process(delta: float) -> void:
 	_distance = lerp(_distance, target_dist, ease)
 	_apply_transform()
 
+## R40: control de cámara para mando (zoom y órbita suaves).
+func zoom_by(amount: float) -> void:
+	mode = "free"
+	_distance = clampf(_distance + amount, min_distance, max_distance)
+	_apply_transform()
+
+func orbit_by(dyaw: float, dpitch: float) -> void:
+	mode = "free"
+	_yaw += dyaw
+	_pitch = clampf(_pitch + dpitch, deg_to_rad(min_pitch_deg), deg_to_rad(max_pitch_deg))
+	_apply_transform()
+
+## Cambia de preset (misma secuencia que la tecla C).
+func cycle_preset() -> void:
+	match mode:
+		"auto":
+			set_preset("player")
+		"player":
+			set_preset("top")
+		"top":
+			set_preset("front")
+		_:
+			set_preset("auto")
+
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		var kc := (event as InputEventKey).keycode
+		if kc == KEY_EQUAL or kc == KEY_PLUS or kc == KEY_KP_ADD:
+			zoom_by(-zoom_speed * 0.6)
+			get_viewport().set_input_as_handled()
+			return
+		if kc == KEY_MINUS or kc == KEY_KP_SUBTRACT:
+			zoom_by(zoom_speed * 0.6)
+			get_viewport().set_input_as_handled()
+			return
 	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_C:
-		match mode:
-			"auto":
-				set_preset("player")
-			"player":
-				set_preset("top")
-			"top":
-				set_preset("front")
-			_:
-				set_preset("auto")
+		cycle_preset()
 		get_viewport().set_input_as_handled()
 		return
 	# Orbit only in free mode (or allow always with right drag and switch to free)
